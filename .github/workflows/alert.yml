@@ -1,0 +1,29 @@
+name: bao-sao-hong-M1
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: alert
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node check.js
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - name: Luu moc da bao
+        run: |
+          if ! git diff --quiet last.txt; then
+            git config user.name "bot"; git config user.email "bot@users.noreply.github.com"
+            git add last.txt && git commit -m "cap nhat moc bao" && git push
+          fi
