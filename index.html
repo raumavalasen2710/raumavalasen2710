@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMO 4 khung · V3.17</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1a1d23;--mu:#6b7280;--bd:#dfe3e8;--ac:#2563eb;--up:#16a34a;--dn:#dc2626;--sf:#f1f3f6}
+@media(prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--tx:#e6e8eb;--mu:#9aa3af;--bd:#2d333c;--ac:#60a5fa;--up:#4ade80;--dn:#f87171;--sf:#232830}}
+*{box-sizing:border-box}body{margin:0;padding:12px;background:var(--bg);color:var(--tx);font:14px/1.45 Arial,sans-serif}
+.w{max-width:1560px;margin:auto}h2{font-size:15px;margin:0 0 8px}
+.top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+.top h1{font-size:18px;margin:0}.ver{display:inline-block;background:var(--ac);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:bold;margin-left:6px;vertical-align:middle}
+.sp{flex:1}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:0 0 12px;overflow-x:auto}
+.main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start}
+.side{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;margin:0}
+.side h3{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mu);margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--bd)}
+.side h3:first-child{margin-top:0;padding-top:0;border-top:0}
+.side label{justify-content:space-between;margin:5px 0}.side label>span{flex:1}
+.side select{max-width:165px}.side input[type=number]{width:70px}
+.hint{display:block;color:var(--mu);font-size:11px;margin:-2px 0 4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}label{font-size:13px;display:flex;gap:6px;align-items:center}
+input[type=number]{width:64px}select,input{padding:4px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 8px;border-bottom:1px solid var(--bd);text-align:left}th{color:var(--mu);font-weight:600}
+.note{color:var(--mu);font-size:12px}.ok{color:var(--up);font-weight:bold}.no{color:var(--dn)}
+canvas{width:100%;height:560px;display:block;cursor:crosshair;touch-action:pan-y}#cx{position:absolute;left:0;top:0;pointer-events:none}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font-size:12px;display:none}
+input[type=range]{width:150px}button{padding:5px 12px;border:0;border-radius:6px;background:var(--ac);color:#fff;cursor:pointer}
+button.g{background:var(--sf);color:var(--tx);border:1px solid var(--bd)}
+.cfg{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-size:12px;margin-bottom:8px}
+details{margin:6px 0}summary{cursor:pointer;color:var(--mu);font-size:12px}
+details p,details li{font-size:12px;color:var(--mu);margin:4px 0}
+.kpi span{background:var(--sf);border-radius:6px;padding:2px 8px;font-size:13px}
+@media(max-width:980px){.main{grid-template-columns:1fr}.side{position:static;max-height:none}}
+.hid{display:none!important}
+</style></head><body><div class="w">
+<div class="top"><h1>Mua khi CMO cùng có đáy ở 4 khung <span class="ver" id="ver">V3.17</span></h1>
+<label>Coin <select id="coin"></select></label>
+<label><input id="custom" style="width:80px" placeholder="VD: DOGE"><button class="g" id="addc">Thêm</button></label>
+<span class="sp"></span><span class="note" id="msg"></span><span class="note" id="cd"></span><button class="g" id="pause">Tạm dừng</button></div>
+<div class="main">
+<aside class="card side">
+<h3>1 · Điều kiện vào lệnh (thang 30 mức)</h3>
+<label><span>Chỉ mua khi mức lọc ≥</span><select id="lvl"></select></label>
+<span class="hint hid">Mức 1 = không lọc (dễ nhất) … mức 30 = chặt nhất. Mỗi tín hiệu được gán mức cao nhất mà nó đạt; mũi tên trên biểu đồ ghi số mức + màu (xanh dương = dễ → đỏ = chặt). Mũi tên mờ = chưa đạt mức bạn chọn.</span>
+<div id="leg" class="hid" style="height:10px;border-radius:5px;margin:6px 0 2px"></div>
+<div class="hint hid" style="display:flex;justify-content:space-between"><span>1 dễ</span><span>15</span><span>30 chặt</span></div>
+<details><summary>Bảng 30 mức lọc</summary><table id="lvt" style="font-size:11px"></table></details>
+<h3>2 · Thoát lệnh</h3>
+<label><span>Cách thoát</span><select id="xm"><option value="m30">CMO M30 vượt ngưỡng</option><option value="hold">Giữ cố định</option></select></label>
+<label><span>Ngưỡng: CMO M30 &gt;</span><input type="number" id="xt" min="-100" max="100"></label>
+<label><span>Tối đa giữ (nến M3, 0 = không giới hạn)</span><input type="number" id="xc" min="0" max="5000"></label>
+<label><span>Giữ cố định (nến M3)</span><input type="number" id="hold" min="1" max="1000"></label>
+<label><span>Cắt lỗ (%)</span><input type="number" id="sl" min="0" max="90" step="0.5"></label>
+<span class="hint hid">0 = không cắt; xét theo giá đóng cửa nến M3</span>
+<details><summary>Cách đọc / quy ước</summary>
+<p><b>Tín hiệu:</b> đáy CMO của một khung = nến có CMO thấp hơn các nến hai bên và không cao hơn 0 (CMO đáy phải ≤ 0, cố định). Khi cả H1, M30, M15, M3 cùng có đáy còn hiệu lực thì có tín hiệu.</p><p><b>Mặc định cố định (không còn ô chỉnh):</b> CMO kỳ 14; CMO đáy phải ≤ 0; đáy được xác nhận sau 1 nến đóng; đáy còn hiệu lực thêm 1 nến ở mỗi khung.</p><p><b>Giá mua:</b> giá đóng cửa của nến M3 có tín hiệu (không còn ô chọn).</p>
+<p>Các bộ lọc ở mục 2 kiểm tra ở nến mua: không đạt thì bỏ tín hiệu (tín hiệu sau vẫn có thể vào). EMA50 ngày tính trên nến ngày UTC đã đóng.</p>
+<p>Phí 0,2% cả vòng; mỗi lúc chỉ giữ một lệnh; chỉ dùng nến đã đóng; cần mở file trực tiếp trên máy để tải dữ liệu OKX. Lần tải đầu hơi lâu (H1 800 nến, ngày 300 nến).</p></details>
+<h3>3 · Quy luật chu kỳ chỉ báo (thử nghiệm)</h3>
+<label><span><i style="display:inline-block;width:10px;height:10px;background:linear-gradient(90deg,#991b1b 50%,#166534 50%);border-radius:2px;margin-right:4px"></i>CMO</span><input type="checkbox" id="cyC"></label>
+<label><span><i style="display:inline-block;width:10px;height:10px;background:linear-gradient(90deg,#ef4444 50%,#22c55e 50%);border-radius:2px;margin-right:4px"></i>Stoch RSI</span><input type="checkbox" id="cyS"></label>
+<label><span><i style="display:inline-block;width:10px;height:10px;background:linear-gradient(90deg,#fb7185 50%,#0ea5e9 50%);border-radius:2px;margin-right:4px"></i>MACD (histogram)</span><input type="checkbox" id="cyM"></label>
+<label><span>Cảnh báo nguy cơ giảm 👎 (trên nến, khi chỉ báo vừa tạo đỉnh)</span><input type="checkbox" id="cyDn"></label>
+<label><span>Cảnh báo nguy cơ tăng 👍 (dưới nến, khi chỉ báo vừa tạo đáy)</span><input type="checkbox" id="cyUp"></label>
+<label><span>CMO: đảo chiều ≥ (điểm)</span><input type="number" id="cyR" min="5" max="60"></label>
+<label><span>Stoch RSI: đảo chiều ≥ (điểm)</span><input type="number" id="cyRs" min="5" max="80"></label>
+<label><span>MACD: đảo chiều ≥ (× độ lệch chuẩn)</span><input type="number" id="cyRm" min="0.2" max="4" step="0.1"></label>
+<label><span>Số chu kỳ so sánh</span><input type="number" id="cyk" min="2" max="5"></label>
+<h3>4 · Điểm đáy sau cao hơn ở M15, M3, M1 (chỉ để nhìn)</h3>
+<div class="bar" style="margin-bottom:4px"><label><input type="checkbox" id="mk15"> Hiện ◆ tím (M15)</label><label><input type="checkbox" id="mk3"> Hiện ■ cam (M3)</label><label><input type="checkbox" id="mk1"> Hiện ★ hồng (M1)</label></div>
+<label><span>CMO các khung lớn hơn phải thấp hơn (điểm)</span><input type="number" id="mkth" min="-100" max="100"></label>
+<h3>5 · CMO làm mượt (xem xu hướng giảm/tăng)</h3>
+<label><span>Hiện đường CMO làm mượt</span><input type="checkbox" id="smOn"></label>
+<label><span>Làm mượt: trung bình (SMA) bao nhiêu nến của chính khung đó</span><input type="number" id="smN" min="2" max="30"></label>
+<label><span>Coi là giảm/tăng khi lệch ≥ (điểm CMO)</span><input type="number" id="smE" min="0" max="20" step="0.1"></label>
+<span class="hint">Đường dày trong từng ô CMO: đỏ = đang giảm, xanh = đang tăng, xám = đi ngang (so với một nến trước của chính khung đó). Cột "CMO làm mượt" ở bảng Hiện tại cho biết hướng và đã kéo dài bao lâu.</span>
+<span class="hint hid"><b style="color:#ea580c">■ cam (M3)</b>: nến vừa xác nhận chấm xanh M3 có CMO cao hơn hoặc bằng chấm xanh M3 trước đó, đồng thời CMO M15, M30 và H1 (lúc đó) đều thấp hơn mức đặt. <b style="color:#be185d">★ hồng (M1)</b>: tương tự với chấm xanh M1, và CMO M3, M15, M30, H1 đều thấp hơn mức đặt. Ba ký hiệu nằm dưới nến, xếp từ trên xuống: ◆ M15, ■ M3, ★ M1.</span>
+<span class="hint hid"><b style="color:#7c3aed">◆ tím</b> nằm dưới nến vừa xác nhận chấm xanh M15 có CMO cao hơn hoặc bằng chấm xanh M15 trước đó, đồng thời CMO H1 và CMO M30 (lúc đó) đều thấp hơn mức đặt (mặc định 0). <span id="mkn"></span></span>
+<details class="hid"><summary>Danh sách thời điểm (mới nhất trước)</summary><div id="mlst" style="font-size:12px;line-height:1.6;max-height:240px;overflow:auto"></div></details>
+<span class="hint hid"><b>Kiểm tra M3 và M1 trên NEAR:</b> M3 (6 năm nến 3 phút, 29.083 điểm; gỡ trùng, mỗi giờ tối đa một điểm: 11.815 điểm): xác suất giá chạm +0,5% trong 1 giờ là 55,1% so với 54,5% bình thường (z 1,3), tức ngang mức bình thường. M1 (1 năm nến 1 phút, 8.661 điểm; gỡ trùng 2.126 điểm): 53,2% so với 51,1% (z 2,0), và +1% trong 3 giờ là 50,5% so với 47,5% (z 2,7); lợi suất trung bình sau 3 giờ +0,115% so với +0,033%. M1 có nhỉnh hơn nhưng chỉ 2–3 điểm %, nhỏ hơn mức phí giao dịch. Chỉ để tham khảo, không phải tín hiệu mua.</span>
+<span class="hint hid"><b>Lưu ý:</b> kiểm tra trên NEAR 6 năm (9.193 điểm) cho thấy xác suất giá tăng 0,5% / 1% trong 1 giờ sau điểm này là 48% / 24% và 0,5% trong 3 giờ là 68%, tức ngang mức bình thường (48% / 25% / 67%). Chỉ để tham khảo, không phải tín hiệu mua.</span>
+<span class="hint hid">Cảnh báo ở bất kỳ khung M1, M3, M15, M30, H1 nào khớp quy luật. <b>👎 nguy cơ giảm</b>: các chân tăng của chỉ báo kéo giá lên ngày càng ít, các chân giảm kéo giá xuống ngày càng nhiều. <b>👍 nguy cơ tăng</b> (ngược lại): các chân tăng kéo giá lên ngày càng nhiều, các chân giảm kéo giá xuống ngày càng ít. Bàn tay 👎 được tô một màu phẳng tông đỏ, 👍 tô tông xanh (không còn màu vàng, không có nét đen); số khung màu trắng nhỏ, không viền; mỗi chỉ báo một sắc độ riêng (ô vuông cạnh tên chỉ báo: nửa đỏ là màu 👎, nửa xanh là màu 👍). 👎 nằm trên nến, 👍 nằm dưới nến. Số trong bàn tay là khung đã cảnh báo, tính bằng phút: 1 = M1, 3 = M3, 15 = M15, 30 = M30, 60 = H1; nhiều khung cùng cảnh báo thì ghi nhiều số (ví dụ 3,15). Chỉ báo, không chặn mua.</span>
+<details><summary>Kết quả kiểm tra trên NEAR</summary>
+<p><b>Cách kiểm tra:</b> mỗi khi quy luật khớp, xem giá có giảm ≥ 0,5% trong 1 giờ (hoặc ≥ 1% trong 3 giờ, ≥ 2% trong 6 giờ) không, so với mọi lần chỉ báo vừa tạo đỉnh ở cùng khung. Dữ liệu: 365 ngày nến 1 phút (xây M1, M3, M15, M30, H1) và 6 năm nến 3 phút.</p>
+<table style="font-size:11px"><tr><th>Chỉ báo</th><th>Kết quả</th></tr>
+<tr><td>CMO</td><td>Không có ưu thế: 77 cấu hình chỉ 2 báo tốt hơn đối chứng (mức ngẫu nhiên ≈ 1,8); 6 năm 0/48.</td></tr>
+<tr><td>Stoch RSI</td><td>Chỉ M1 (1 năm): giảm ≥ 0,5%/1 giờ 54,6% so với 50,7% đối chứng; 6 năm M3–H1: 0/48, không lặp lại.</td></tr>
+<tr><td>MACD histogram</td><td>M1 (1 năm): 58–59% so với 53,6% (≥ 0,5%/1 giờ), 53–55% so với 49% (≥ 1%/3 giờ), dương cả 4 quý. 6 năm: 7/46 cấu hình có ý nghĩa, tập trung ở M3 (ví dụ 57,4% so với 53,8%).</td></tr>
+<tr><td>MACD đường</td><td>M1: 63,0% so với 56,0%; 6 năm: 3/40, cũng ở M3.</td></tr></table>
+<p>Nền: ≥ 0,5% trong 1 giờ xảy ra 51,7% mọi phút. Dấu hiệu của MACD là có thật nhưng nhỏ: xác suất giảm tăng khoảng 3–6 điểm %, trong khi lợi suất trung bình sau cảnh báo gần bằng nền (−0,012% so với +0,002% sau 60 phút), nên chưa đủ để giao dịch. Các kết quả trên đo với ngưỡng cũ (CMO 25, Stoch RSI 35). Mặc định hiện tại bật cả CMO, Stoch RSI và MACD với ngưỡng đảo chiều 22 / 22 / 1 và 3 chu kỳ so sánh.</p>
+<p><b>Cảnh báo tăng 👍 (V3.3):</b> kiểm tra bằng cách đối xứng: giá có tăng ≥ 0,5% trong 1 giờ không, so với mọi lần chỉ báo vừa tạo đáy ở cùng khung. Dữ liệu: 7 coin, khung M1, M3, M15, M30, H1 (300 ngày nến 3 phút, 100 ngày nến 1 phút). Với ngưỡng mặc định 22 / 22 / 1, gộp các khung: CMO 31,3% so với 32,0% đối chứng (3.232 cảnh báo); Stoch RSI 32,0% so với 32,3% (5.109); MACD 40,0% so với 38,8% (2.572). Chỉ 1 trong 15 tổ hợp chỉ báo × khung có chênh lệch đáng kể (MACD M3: 39,5% so với 36,3%), mức có thể xảy ra do ngẫu nhiên. Vì vậy 👍 chỉ là thông tin tham khảo, chưa có lợi thế đo được.</p></details>
+<details><summary>Lịch sử phiên bản</summary><ul style="padding-left:16px;margin:4px 0">
+<li><b>V3.17</b> thêm 📏 thước đo % chênh lệch giá (nút "Thước", bấm 2 điểm trên biểu đồ); ẩn bảng thông tin khi rê chuột (muốn xem lại thì tick "Bảng thông tin" ở mục Chỉ báo).</li><li><b>V3.16</b> bỏ đường CMO gốc (zích zắc) ở mọi khung khi đang bật "Hiện đường CMO làm mượt"; chỉ còn đường làm mượt (đỏ/xanh/xám) và các chấm xanh đáy. Tắt đường làm mượt (mục 5) thì đường CMO gốc hiện lại.</li>
+<li><b>V3.15</b> bố cục: biểu đồ lên trên cùng; bảng "Hiện tại" và hàng nút/Chỉ báo/KPI chuyển xuống dưới biểu đồ. Cột nhãn bên phải biểu đồ hẹp lại theo độ rộng nhãn giá thật (trước cố định 64px); tên khung (CMO H1, CMO M30..., Stoch RSI, MACD) và nhãn MA5 ↑/↓ chuyển vào góc trên trái từng khung, nên không còn chữ đè lên nhau với các mốc 50/0/-50; nhãn của dấu cộng gióng ở các khung chỉ báo chỉ ghi giá trị. Cách tính không đổi.</li>
+<li><b>V3.14</b> dời biểu đồ sang trái: chừa 10 nến trống bên phải (cộng 1 ô đệm vốn có) để nhìn thoáng nến mới nhất; chỉnh ở ô "Chừa trống phải (nến)" trong mục tham số của hàng Chỉ báo (0 = như cũ). Có thể kéo thêm sang trái tới số nến đó; dấu cộng gióng vẫn dùng được ở vùng trống. Cách tính không đổi.</li>
+<li><b>V3.13</b> thêm mục 5: đường CMO làm mượt (SMA n nến của chính khung) trên từng ô CMO, tô đỏ khi đang giảm, xanh khi đang tăng, xám khi đi ngang; thêm cột "CMO làm mượt (xu hướng)" ở bảng Hiện tại (hướng, giá trị, đã kéo dài bao lâu). Chỉ để nhìn, không chặn mua.</li>
+<li><b>V3.12</b> hiện lại nút "Tải thêm lịch sử"; các thanh trượt Số nến, Kéo về quá khứ và nút Phóng to, Thu nhỏ, Đặt lại vẫn ẩn. Cách tính không đổi.</li>
+<li><b>V3.11</b> ẩn các ghi chú/khối phụ: mô tả và thanh màu thang 30 mức, ghi chú dưới ô Cắt lỗ, các đoạn giải thích ◆ ■ ★ và danh sách thời điểm, 3 đoạn kiểm tra/lưu ý/cảnh báo ở mục 4, dòng tóm tắt "Lúc này…", hộp tóm tắt cấu hình, hàng thanh trượt và nút phóng to/thu nhỏ/đặt lại/tải thêm lịch sử, dòng chữ BOLL(20,2) trên biểu đồ. Cách tính không đổi.</li>
+<li><b>V3.10</b> đổi ký hiệu cảnh báo M1 từ ▲ xanh ngọc sang ★ hồng (hình sao, không phải tam giác) để khỏi nhầm với mũi tên điểm vào lệnh. Cách tính không đổi.</li>
+<li><b>V3.9</b> thêm 2 ký hiệu cảnh báo cùng cách với ◆ tím: ■ cam (CMO M3, so với M15, M30, H1) và ▲ xanh ngọc (CMO M1, so với M3, M15, M30, H1). Vẫn giữ ◆ tím M15. Chỉ để nhìn.</li>
+<li><b>V3.8</b> thêm ◆ tím: nến vừa xác nhận chấm xanh M15 có CMO cao hơn hoặc bằng chấm xanh M15 trước, và CMO H1, M30 đều &lt; 0; kèm danh sách thời điểm. Chỉ để nhìn.</li>
+<li><b>V3.7</b> chỉ giữ ô CMO H2 (bỏ H4, H6); không có đánh dấu ◆ cam. H2 chỉ để tham khảo, không tham gia điều kiện vào lệnh.</li>
+<li><b>V3.4</b> thêm các ô CMO khung H2, H4, H6 (chấm xanh = đáy CMO, nền xanh = đáy còn hiệu lực). Chỉ để tham khảo: kiểm tra trên NEAR 6 năm cho thấy đáy CMO ở các khung lớn không tạo lợi thế so với vào ngẫu nhiên.</li>
+<li><b>V3.3</b> thêm cảnh báo nguy cơ tăng 👍 (đối xứng với cảnh báo giảm 👎, thay cho mũi tên ▼ ▲ để khỏi nhầm với ký hiệu vào/ra lệnh; 👎 tông đỏ, 👍 tông xanh) cho CMO, Stoch RSI, MACD; bảng chu kỳ ở thẻ "Hiện tại" được ẩn; có ô bật/tắt riêng 👎 và 👍.; điện thoại: chụm 2 ngón trên biểu đồ để phóng to/thu nhỏ, kéo ngang để cuộn nến, vuốt dọc để cuộn trang; mặc định mục 3: bật cả CMO, Stoch RSI, MACD, 👎, 👍; ngưỡng đảo chiều 22 / 22 / 1, 3 chu kỳ so sánh; thêm dấu cộng lớn nét đứt để gióng bằng chuột kiểu OKX (đường dọc bám theo nến, đường ngang theo chuột, nhãn giá/giá trị chỉ báo bên phải và nhãn giờ ở dưới; trên điện thoại chạm 1 lần để hiện); số khung (phút) ghi trong bàn tay cảnh báo; bàn tay tô màu phẳng theo màu cảnh báo, bỏ nét đen; số khung trong bàn tay nhỏ hơn, không viền; thêm đường Boll (20, 2) trên khung giá, bật/tắt và chỉnh tham số ở hàng "Chỉ báo"</li>
+<li><b>V3.2</b> quy luật chu kỳ cho CMO, Stoch RSI và MACD (histogram), mỗi chỉ báo một màu mũi tên 👎 trên nến; thêm tải nến M1; chỉ báo, không chặn mua.</li>
+<li><b>V3.0</b> gộp 5 cách lọc xu hướng × 3 mức biến động M30 × 2 mức hồi M15 = 30 tổ hợp, xếp thành thang 30 mức từ dễ đến chặt (theo tỷ lệ tín hiệu còn lại trung bình NEAR/BTC/ETH); mũi tên tín hiệu ghi số mức + màu.</li>
+<li><b>V2.2</b> "CMO đáy phải ≤" cố định bằng 0, chuyển vào "Cách đọc / quy ước".</li>
+<li><b>V2.1</b> bỏ ô CMO kỳ, đáy xác nhận, đáy còn hiệu lực, giá mua (cố định 14 / 1 / 1 / nến tín hiệu, ghi trong "Cách đọc"); chuyển "CMO đáy phải ≤" vào Điều kiện vào lệnh.</li>
+<li><b>V2.0</b> bố cục mới: tùy chọn nằm ngang hàng biểu đồ, gom nhóm, bỏ phần giao điểm M15 × M30 và bảng kết quả CSV cũ.</li>
+<li><b>V1.2</b> thêm "M15: lần hồi sâu gần nhất tối thiểu".</li>
+<li><b>V1.1</b> thêm lọc xu hướng, biến động M30 tối thiểu, cắt lỗ.</li>
+<li><b>V1.0</b> thoát lệnh khi CMO M30 vượt ngưỡng.</li></ul></details>
+</aside>
+<section>
+
+<div class="card"><div id="cvw" style="position:relative"><canvas id="cv"></canvas><canvas id="cx"></canvas></div>
+<details><summary>Cách đọc biểu đồ</summary><p>Lăn chuột để phóng to/thu nhỏ, giữ chuột trái kéo để xem quá khứ, nhấp đúp để đặt lại. Mỗi bảng CMO là một khung (H1, M30, M15, M3) căn theo trục M3: chấm xanh = đáy CMO, nền xanh = đáy còn hiệu lực, đường vàng đứt = mức CMO đáy phải thấp hơn. Mũi tên xanh = tín hiệu; nhãn V = mua, R = bán; vùng nền xanh/đỏ = đang giữ lệnh lãi/lỗ.</p></details></div>
+<div class="card"><h2>Hiện tại · <span id="cn"></span></h2><table id="sum"></table><p id="agree" class="hid" style="margin:8px 0 0"></p><div id="cyc" style="display:none"></div></div>
+<div class="card"><div class="cfg hid" id="cfg"></div>
+<div class="bar" style="margin-bottom:6px"><label class="hid">Số nến <input type="range" id="cnt" min="50" max="600" step="10"></label><label class="hid">Kéo về quá khứ <input type="range" id="pos" min="0" max="1000" step="1"></label><button class="g hid" id="zin">Phóng to</button><button class="g hid" id="zout">Thu nhỏ</button><button class="g hid" id="zrst">Đặt lại</button><button class="g" id="more">Tải thêm lịch sử</button></div>
+<div class="bar" style="margin-bottom:6px"><b style="font-size:13px">Chỉ báo:</b><label><input type="checkbox" id="vcmo"> CMO</label><label><input type="checkbox" id="vbig"> CMO H2</label><label><input type="checkbox" id="vsr"> Stoch RSI</label><label><input type="checkbox" id="vmacd"> MACD</label><label><input type="checkbox" id="vbb"> Boll</label><label><input type="checkbox" id="vtip"> Bảng thông tin</label><button class="g" id="rul" type="button">📏 Thước: tắt</button>
+<details style="margin:0"><summary>tham số Stoch RSI / MACD / Boll</summary><div class="bar" style="margin-top:4px"><span class="note">RSI</span><input type="number" id="rsi" min="2" max="60"><span class="note">Stoch</span><input type="number" id="stp" min="2" max="60"><span class="note">%K</span><input type="number" id="sk" min="1" max="10"><span class="note">%D</span><input type="number" id="sd" min="1" max="10"><span class="note">MACD</span><input type="number" id="mf" min="2" max="100"><input type="number" id="ms" min="3" max="200"><input type="number" id="mg" min="2" max="100"><span class="note">Boll kỳ</span><input type="number" id="bbn" min="2" max="200"><span class="note">độ lệch</span><input type="number" id="bbk" min="0.5" max="5" step="0.1"><span class="note">Chừa trống phải (nến)</span><input type="number" id="padR" min="0" max="100"></div></details></div>
+<div id="kp" class="bar kpi" style="margin-bottom:6px"></div></div>
+</section></div>
+<div class="card"><h2>Các lệnh (khung <span id="tn"></span>, mỗi lúc chỉ giữ một lệnh)</h2><div id="trs"></div></div>
+<div id="tip"></div>
+<script>
+const ema=(x,s)=>{const a=2/(s+1),r=new Array(x.length);r[0]=x[0];for(let i=1;i<x.length;i++)r[i]=a*x[i]+(1-a)*r[i-1];return r;};
+function macdOf(c){const e1=ema(c,12),e2=ema(c,26),line=e1.map((v,i)=>v-e2[i]),sig=ema(line,9);return{line,hist:line.map((v,i)=>v-sig[i])};}
+function cmoOf(c,p){const n=c.length,r=new Array(n).fill(NaN);for(let i=p;i<n;i++){let u=0,d=0;for(let k=i-p+1;k<=i;k++){const x=c[k]-c[k-1];if(x>0)u+=x;else d-=x;}r[i]=u+d>0?100*(u-d)/(u+d):0;}return r;}
+function stochRsi2(c){const n=c.length,rsi=new Array(n).fill(NaN),raw=rsi.slice();let au=0,ad=0;for(let i=1;i<n;i++){const d=c[i]-c[i-1],u=Math.max(d,0),w=Math.max(-d,0);if(i===1){au=u;ad=w;}else{const a=1/S.rsi;au=au*(1-a)+u*a;ad=ad*(1-a)+w*a;}rsi[i]=ad===0?100:100-100/(1+au/ad);}
+  for(let i=S.rsi+S.stp;i<n;i++){let lo=1e99,hi=-1e99,ok=true;for(let k=i-S.stp+1;k<=i;k++){const v=rsi[k];if(v!==v){ok=false;break;}if(v<lo)lo=v;if(v>hi)hi=v;}if(ok&&hi>lo)raw[i]=100*(rsi[i]-lo)/(hi-lo);}
+  const sma=(x,p)=>{const o=new Array(n).fill(NaN);for(let i=p-1;i<n;i++){let s=0,ok=true;for(let k=i-p+1;k<=i;k++){if(x[k]!==x[k]){ok=false;break;}s+=x[k];}if(ok)o[i]=s/p;}return o;};const K=sma(raw,S.sk);return{K,D:sma(K,S.sd)};}
+function macd3(c){const f=ema(c,S.mf),w=ema(c,S.ms),l=f.map((v,i)=>v-w[i]),sg=ema(l,S.mg);return{l,s:sg,h:l.map((v,i)=>v-sg[i])};}
+const VER="V3.17",TFS=["H1","M30","M15","M3"],XS=["H2"];
+function cmoBottoms(M,n,lvl){const piv=[];for(let i=n;i<M.length-n;i++){if(!(M[i]===M[i]&&M[i]<=lvl))continue;let ok=true;for(let k=1;ok&&k<=n;k++)if(!(M[i]<M[i-k]&&M[i]<=M[i+k]))ok=false;if(ok)piv.push(i);}return piv;}
+function confl(B3,L,o,FR,opt){FR=FR||TFS;const N=B3.length,D3=18e4,al={},ok={},pv={},pt={},M3=cmoOf(B3.map(b=>b.c),o.p),tIdx=new Map(B3.map((b,i)=>[b.t,i]));
+  for(const X of FR){const src=X==="M3"?{B:B3,dur:D3}:L[X];if(!src||!src.B.length){if(opt)continue;return null;}const B=src.B,dur=src.dur,M=X==="M3"?M3:cmoOf(B.map(b=>b.c),o.p),piv=cmoBottoms(M,o.n,o.thr),a=new Array(N).fill(NaN),k=new Array(N).fill(false);let j=-1,pi=-1;
+    for(let i=0;i<N;i++){const T=B3[i].t+D3;while(j+1<B.length&&B[j+1].t+dur<=T)j++;if(j>=0)a[i]=M[j];while(pi+1<piv.length&&piv[pi+1]<=j-o.n)pi++;if(pi>=0&&j-piv[pi]<=o.n+o.w)k[i]=true;}
+    al[X]=a;ok[X]=k;pv[X]=piv.map(p=>({i:tIdx.get(B[p].t+dur-D3),t:B[p].t,v:M[p]})).filter(v=>v.i!==undefined);}
+  const all=new Array(N).fill(false),ev=[];for(let i=0;i<N;i++){all[i]=FR.every(X=>ok[X][i]);if(all[i]&&(i===0||!all[i-1]))ev.push({c:i});}
+  return{M:M3,al,ok,pv,all,ev};}
+function fwdStat(B,ev,h,fee){const rt=q=>q-1-fee,N=B.length,r=[];for(const e of ev)if(e.c+h<N)r.push(rt(B[e.c+h].c/B[e.c].c));
+  let bs=0,bn=0,bw=0;for(let i=60;i+h<N;i++){const x=rt(B[i+h].c/B[i].c);bs+=x;bn++;if(x>0)bw++;}
+  const sm=r.reduce((a,b)=>a+b,0);return{nAll:ev.length,n:r.length,sum:sm,win:r.filter(x=>x>0).length,bn,bsum:bs,bwin:bw};}
+function alignArr(B3,src,arr){const N=B3.length,B=src.B,a=new Array(N).fill(NaN);let j=-1;for(let i=0;i<N;i++){const T=B3[i].t+18e4;while(j+1<B.length&&B[j+1].t+src.dur<=T)j++;if(j>=0)a[i]=arr[j];}return a;}
+// ---- V3.2: quy luật chu kỳ của CMO / Stoch RSI / MACD (zigzag → hiệu suất giá trên mỗi điểm chỉ báo)
+const CYT=["H1","M30","M15","M3","M1"],CYI={cmo:{n:"CMO",ab:"CMO",col:"#f59e0b",dn:"#991b1b",up:"#166534",on:"cyC"},stoch:{n:"Stoch RSI",ab:"SR",col:"#a855f7",dn:"#ef4444",up:"#22c55e",on:"cyS"},macd:{n:"MACD",ab:"MACD",col:"#06b6d4",dn:"#fb7185",up:"#0ea5e9",on:"cyM"}};
+// ---- V3.3: bàn tay 👍/👎 tô một màu phẳng theo màu cảnh báo (bỏ màu vàng và các nét đen của emoji gốc)
+const HAND={};
+function hand(ch,col,dpr){const k=ch+col+dpr;if(HAND[k])return HAND[k];
+  const px=Math.round(20*dpr),c=document.createElement("canvas");c.width=c.height=px;const x=c.getContext("2d");
+  x.font=Math.round(16*dpr)+'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillText(ch,px/2,px/2+dpr);
+  const im=x.getImageData(0,0,px,px),d=im.data,r=parseInt(col.slice(1,3),16),gg=parseInt(col.slice(3,5),16),b=parseInt(col.slice(5,7),16);
+  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;d[i]=r;d[i+1]=gg;d[i+2]=b;}
+  x.putImageData(im,0,0);return HAND[k]=c;}
+// ---- V3.3: số khung (phút: 1, 3, 15, 30, 60 = H1) ghi ngay trong bàn tay; nhiều khung cùng cảnh báo thì ghi nhiều số
+const TFNUM={M1:1,M3:3,M15:15,M30:30,H1:60};
+function cyNum(g,ts,x,y){const n=[...new Set(ts.map(T=>TFNUM[T]))].sort((a,b)=>a-b),t=n.length>3?n.slice(0,2).join(",")+"+":n.join(","),fs=t.length<=2?9.5:t.length<=4?8:6.5;
+  g.save();g.font="bold "+fs+"px system-ui";g.textAlign="center";g.textBaseline="middle";g.fillStyle="#fff";g.fillText(t,x,y);g.restore();}
+// ---- V3.3: đường Boll (BOLL kỳ n, độ lệch k): giữa = SMA(n) giá đóng cửa, trên/dưới = giữa ± k × độ lệch chuẩn (n nến)
+function bollPt(B,i,n,k){if(i<n-1)return null;let sm=0;for(let j=i-n+1;j<=i;j++)sm+=B[j].c;const m=sm/n;let v=0;for(let j=i-n+1;j<=i;j++){const d=B[j].c-m;v+=d*d;}const sd=Math.sqrt(v/n);return{u:m+k*sd,m,l:m-k*sd};}
+const bollPar=()=>[Math.max(2,Math.round(S.bbn)||20),S.bbk>0?S.bbk:2];
+function bollTip(B,i){if(!S.vbb)return"";const [n,k]=bollPar(),q=bollPt(B,i,n,k);return q?"<br>BOLL("+n+","+k+") trên "+fmt(q.u)+" · giữa "+fmt(q.m)+" · dưới "+fmt(q.l):"";}
+function zigzag(M,R){const piv=[];let dir=0,ext=-1,hiI=-1,loI=-1;
+  for(let i=0;i<M.length;i++){const v=M[i];if(v!==v)continue;
+    if(dir===0){if(hiI<0){hiI=loI=i;continue;}if(v>M[hiI])hiI=i;if(v<M[loI])loI=i;
+      if(v-M[loI]>=R){piv.push({i:loI,t:"L",c:i});dir=1;ext=i;}else if(M[hiI]-v>=R){piv.push({i:hiI,t:"H",c:i});dir=-1;ext=i;}continue;}
+    if(dir===1){if(v>=M[ext])ext=i;else if(M[ext]-v>=R){piv.push({i:ext,t:"H",c:i});dir=-1;ext=i;}}
+    else{if(v<=M[ext])ext=i;else if(v-M[ext]>=R){piv.push({i:ext,t:"L",c:i});dir=1;ext=i;}}}
+  return piv;}
+function sdOf(a){let s=0,s2=0,n=0;for(const v of a)if(v===v){s+=v;s2+=v*v;n++;}const m=s/n;return Math.sqrt(Math.max(0,s2/n-m*m));}
+function cycOf(ind,B,dur,tI){const k=S.cyk,C=B.map(b=>b.c);let M,R;
+  if(ind==="cmo"){M=cmoOf(C,S.p);R=S.cyR;}else if(ind==="stoch"){M=stochRsi2(C).K;R=S.cyRs;}else{M=macd3(C).h.map((v,i)=>v/C[i]*100);R=S.cyRm*sdOf(M);}
+  const piv=zigzag(M,R),U=[],D=[],al=[],alUp=[];
+  for(let q=1;q<piv.length;q++){const a=piv[q-1],b=piv[q],dm=Math.abs(M[b.i]-M[a.i]);if(dm<=0)continue;let isU=false,isD=false;
+    if(a.t==="L"&&b.t==="H"){U.push({eff:(C[b.i]/C[a.i]-1)*100/dm});isU=true;}else if(a.t==="H"&&b.t==="L"){D.push({eff:(C[a.i]-C[b.i])/C[a.i]*100/dm});isD=true;}
+    if(U.length<k||D.length<k)continue;const u=U.slice(-k).map(x=>x.eff),d=D.slice(-k).map(x=>x.eff);
+    if(isU){let ok=true;for(let j=1;j<k;j++){if(!(u[j]<u[j-1]))ok=false;if(!(d[j]>d[j-1]))ok=false;}
+      if(ok){const ct=B[b.c].t+dur,i=tI.get(Math.floor((ct-1)/18e4)*18e4);if(i!==undefined)al.push({i,t:ct});}}
+    if(isD){let ok=true;for(let j=1;j<k;j++){if(!(u[j]>u[j-1]))ok=false;if(!(d[j]<d[j-1]))ok=false;}
+      if(ok){const ct=B[b.c].t+dur,i=tI.get(Math.floor((ct-1)/18e4)*18e4);if(i!==undefined)alUp.push({i,t:ct});}}}
+  const u=U.slice(-k).map(x=>x.eff),d=D.slice(-k).map(x=>x.eff);let now=U.length>=k&&D.length>=k,nowUp=now;for(let j=1;now&&j<k;j++)if(!(u[j]<u[j-1])||!(d[j]>d[j-1]))now=false;for(let j=1;nowUp&&j<k;j++)if(!(u[j]>u[j-1])||!(d[j]<d[j-1]))nowUp=false;
+  return{al,alUp,u,d,now,nowUp,lastT:al.length?al[al.length-1].t:null,lastTUp:alUp.length?alUp[alUp.length-1].t:null};}
+function cycAll(x,B3){const tI=new Map(B3.map((b,i)=>[b.t,i])),by={};
+  for(const ind in CYI){by[ind]={};for(const T of CYT){const src=T==="M3"?B3:x[T];if(!src||src.length<80)continue;by[ind][T]=cycOf(ind,src,TF[T][1],tI);}}
+  const m=new Map(),mu=new Map();for(const ind in by)for(const T in by[ind]){for(const a of by[ind][T].al){if(!m.has(a.i))m.set(a.i,{});(m.get(a.i)[ind]=m.get(a.i)[ind]||[]).push(T);}
+    for(const a of by[ind][T].alUp){if(!mu.has(a.i))mu.set(a.i,{});(mu.get(a.i)[ind]=mu.get(a.i)[ind]||[]).push(T);}}
+  return{by,marks:[...m.entries()].map(([i,o])=>({i,o})),marksUp:[...mu.entries()].map(([i,o])=>({i,o}))};}
+function cycView(){const a=AN.M3,el=$("cyc");if(!a||!a.cy){el.innerHTML="";return;}const f=v=>v.length?v.map(z=>z.toFixed(3)).join(" → "):"-";let h="",any=false;
+  for(const ind in CYI){const q=CYI[ind];if(!S[q.on])continue;any=true;h+=`<tr><td colspan="5" style="background:var(--sf)"><b style="color:${q.col}">▼ ${q.n}</b></td></tr>`;
+    for(const T of CYT){const c=a.cy.by[ind][T];if(!c)continue;h+=`<tr><td><b>${T}</b></td><td>${f(c.u)}</td><td>${f(c.d)}</td><td class="${c.now?"no":""}">${c.now?"<b>đang khớp</b>":"không"}</td><td>${c.lastT?tf(c.lastT):"chưa có"}</td></tr>`;}}
+  if(!any){el.innerHTML="";return;}
+  el.innerHTML=`<h2 style="margin-top:12px">Quy luật chu kỳ chỉ báo (thử nghiệm): giá có nguy cơ giảm?</h2><table><tr><th>Khung</th><th>Hiệu suất các chân TĂNG (% giá / điểm chỉ báo)</th><th>Hiệu suất các chân GIẢM</th><th>Quy luật</th><th>Cảnh báo gần nhất</th></tr>${h}</table><p class="note">Khớp = ${S.cyk} chân tăng gần nhất của chỉ báo kéo giá lên ngày càng ít và ${S.cyk} chân giảm gần nhất kéo giá xuống ngày càng nhiều. Bàn tay 👎 trên nến, mỗi chỉ báo một sắc đỏ, ghi khung bên cạnh. Chỉ báo, không chặn mua; xem kết quả kiểm tra ở mục 3 bên trái.</p>`;}
+const API="https://www.okx.com/api/v5/market/",$=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const TF={M1:["1m",6e4,3000],M3:["3m",18e4,3000],M15:["15m",9e5,1500],M30:["30m",18e5,1500],H1:["1H",36e5,800],H2:["2H",72e5,300],D1:["1Dutc",864e5,300]};
+const S={smOn:true,smN:5,smE:0.5,mk15:true,mk3:true,mk1:true,mkth:0,vcmo:true,vbig:true,vsr:false,vmacd:false,rsi:14,stp:14,sk:3,sd:3,mf:12,ms:26,mg:9,coin:"NEAR-USDT",tf:"M3",htf:"H1",hm:"both",dir:"long",n:1,w:1,thr:0,p:14,only:true,cnt:200,pos:-10,padR:10,hold:60,xm:"m30",xt:70,xc:0,en:"sig",lvl:1,sl:0,cyC:true,cyS:true,cyM:true,cyR:22,cyRs:22,cyRm:1,cyk:3,cyDn:true,cyUp:true,vbb:true,vtip:false,bbn:20,bbk:2};
+const COINS=["NEAR-USDT","BTC-USDT","ETH-USDT","LTC-USDT","SOL-USDT","XRP-USDT","AVAX-USDT"],D={},AN={},KS=["M1","M3","M15","M30"];let busy=false;
+const fmt=v=>v>=100?v.toFixed(2):v>=1?v.toFixed(4):v.toPrecision(4),pc=v=>(100*v).toFixed(2)+"%",tf=t=>new Date(t).toLocaleString("vi-VN",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+async function jget(u){let m="";for(let k=0;k<4;k++){try{const j=await(await fetch(u)).json();if(j.code==="0")return j.data;m=j.msg||j.code;if(j.code==="51001")break;}catch(e){m="không kết nối được OKX (hãy mở file trực tiếp trên máy)";}await sleep(1000*(k+1));}throw new Error(m);}
+const rb=d=>({t:+d[0],o:+d[1],h:+d[2],l:+d[3],c:+d[4],ok:d[8]==="1"});
+async function load(inst,k){const [bar,,N]=TF[k],m=new Map(),d=(await jget(`${API}candles?instId=${inst}&bar=${bar}&limit=300`)).map(rb);d.forEach(b=>m.set(b.t,b));let old=Math.min(...d.map(b=>b.t));
+  while(m.size<N){const r=await jget(`${API}history-candles?instId=${inst}&bar=${bar}&after=${old}&limit=100`);if(!r.length)break;r.map(rb).forEach(b=>m.set(b.t,b));const no=Math.min(...r.map(x=>+x[0]));if(no>=old)break;old=no;$("msg").textContent=`Đang tải ${inst} ${k}: ${m.size}/${N}`;await sleep(120);}
+  return[...m.values()].sort((a,b)=>a.t-b.t).filter(b=>b.ok).slice(-N);}
+async function refresh(inst,k){const B=D[inst][k],dur=TF[k][1],need=Math.ceil((Date.now()-B[B.length-1].t)/dur)+2;
+  if(need>280){const n=B.length;D[inst][k]=await load(inst,k);return D[inst][k].length-n;}
+  const d=(await jget(`${API}candles?instId=${inst}&bar=${TF[k][0]}&limit=${Math.max(3,need)}`)).map(rb).filter(b=>b.ok).sort((a,b)=>a.t-b.t);let add=0;
+  for(const b of d)if(b.t>B[B.length-1].t){B.push(b);add++;}return add;}
+function emaA(x,n){const a=2/(n+1),r=new Array(x.length);r[0]=x[0];for(let i=1;i<x.length;i++)r[i]=a*x[i]+(1-a)*r[i-1];return r;}
+function pathArr(B){const n=B.length,o=new Array(n).fill(NaN);for(let i=14;i<n;i++){let s=0;for(let k=i-13;k<=i;k++)s+=Math.abs(B[k].c-B[k-1].c);o[i]=s/B[i].c*100;}return o;}
+function m1Piv(x,B3){const B=x.M1;if(!B||B.length<60)return[];const tI=new Map(B3.map((b,i)=>[b.t,i])),M=cmoOf(B.map(b=>b.c),S.p),P=cmoBottoms(M,S.n,S.thr),out=[],seen=new Set();
+  for(let k=1;k<P.length;k++){const p=P[k],q=P[k-1],c=p+S.n;if(c>=B.length||!(M[p]>=M[q]))continue;const ct=B[c].t+6e4,e=tI.get(Math.floor((ct-1)/18e4)*18e4),ie=tI.get(Math.floor((ct-18e4)/18e4)*18e4);if(e===undefined||ie===undefined||seen.has(e))continue;seen.add(e);out.push({e,ie,v:M[p],pv:M[q]});}
+  return out;}
+function lastRebound(B3,B15){const N=B3.length,out=new Array(N).fill(NaN);if(!B15||B15.length<50)return out;
+  const cl=B15.map(b=>b.c),M=cmoOf(cl,S.p),pv=[];
+  for(let i=1;i<M.length-1;i++){const a=M[i-1],b=M[i],c=M[i+1];if(b!==b||a!==a||c!==c)continue;let t=null;if(b<a&&b<=c)t="L";else if(b>a&&b>=c)t="H";if(!t)continue;
+    const l=pv[pv.length-1];if(l&&l.t===t){if((t==="L"&&b<M[l.i])||(t==="H"&&b>M[l.i]))pv[pv.length-1]={i,t};}else pv.push({i,t});}
+  const cyc=[];for(let q=0;q+1<pv.length;q++){const a=pv[q],b=pv[q+1];if(a.t!=="L")continue;const dm=M[b.i]-M[a.i];if(M[a.i]<=-30&&dm>=10)cyc.push({i1:b.i,dp:(cl[b.i]/cl[a.i]-1)*100});}
+  let j=-1,k=-1;for(let i=0;i<N;i++){const T=B3[i].t+18e4;while(j+1<B15.length&&B15[j+1].t+9e5<=T)j++;while(k+1<cyc.length&&cyc[k+1].i1+1<=j)k++;if(k>=0)out[i]=cyc[k].dp;}
+  return out;}
+const LV=[["none", 0, 0], ["h1", 0, 0], ["d50", 0, 0], ["none", 6, 0], ["p200", 0, 0], ["both", 0, 0], ["none", 0, 1], ["none", 6, 1], ["h1", 6, 0], ["d50", 6, 0], ["none", 10, 0], ["both", 6, 0], ["p200", 6, 0], ["h1", 0, 1], ["d50", 0, 1], ["none", 10, 1], ["h1", 6, 1], ["d50", 6, 1], ["both", 0, 1], ["p200", 0, 1], ["d50", 10, 0], ["h1", 10, 0], ["both", 6, 1], ["p200", 6, 1], ["both", 10, 0], ["p200", 10, 0], ["d50", 10, 1], ["h1", 10, 1], ["both", 10, 1], ["p200", 10, 1]],TN={none:"không lọc xu hướng",h1:"EMA50 H1 ≥ EMA200 H1",p200:"giá ≥ EMA200 H1",d50:"giá ≥ EMA50 ngày",both:"EMA50 H1 ≥ 200 và giá ≥ EMA50 ngày"};
+const lcol=(L,a)=>"hsla("+Math.round(210-210*(L-1)/29)+",80%,45%,"+(a===undefined?1:a)+")";
+function lvName(k){const q=LV[k-1];return "Mức "+k+" · "+TN[q[0]]+" · biến động M30 ≥ "+q[1]+"% · hồi M15 ≥ "+q[2]+"%";}
+function mkFilter(B3,x){const N=B3.length,F={ok:()=>true,info:[]};if(!x.H1||!x.M30)return F;
+  const cl=k=>x[k].map(b=>b.c),a=(k,dur,arr)=>alignArr(B3,{B:x[k],dur},arr);
+  const e50h=a("H1",36e5,emaA(cl("H1"),50)),e200h=a("H1",36e5,emaA(cl("H1"),200)),pa=a("M30",18e5,pathArr(x.M30)),e50d=x.D1&&x.D1.length>60?a("D1",864e5,emaA(cl("D1"),50)):null;
+  const ld=lastRebound(B3,x.M15);F.e50h=e50h;F.e200h=e200h;F.e50d=e50d;F.pa=pa;F.ld=ld;
+  F.lvl=(i,c)=>{const tr={none:true,h1:e50h[i]>=e200h[i],p200:c>=e200h[i],d50:e50d?c>=e50d[i]:false};tr.both=tr.h1&&tr.d50;let best=1;
+    for(let k=0;k<LV.length;k++){const q=LV[k];if(tr[q[0]]&&(q[1]===0||pa[i]>=q[1])&&(q[2]===0||(ld[i]===ld[i]&&ld[i]>=q[2])))best=k+1;}return best;};
+  F.ok=(i,c)=>F.lvl(i,c)>=S.lvl;return F;}
+function mkTrades(B,dn,ev,H,r,F){const out=[],N=B.length,a=r&&r.al&&r.al.M30;let free=-1;for(const e of ev){if(e.c<free)continue;
+    let en=e.c;if(S.en==="red"){en=-1;for(let i=e.c+1;i<N;i++)if(B[i].c<B[i].o){en=i;break;}if(en<0){out.pend=e.c;continue;}}
+    if(F&&!F.ok(en,B[en].c)){out.blocked=(out.blocked||0)+1;continue;}
+    const px=B[en].c;let x=-1,why="";
+    for(let i=en+1;i<N;i++){
+      if(S.xm==="m30"){if(a&&a[i]>S.xt){x=i;why="CMO M30 > "+S.xt;break;}if(S.xc>0&&i-en>=S.xc){x=i;why="hết hạn "+S.xc+" nến";break;}}
+      else if(i-en>=H){x=i;why="giữ "+H+" nến";break;}
+      if(S.sl>0&&(B[i].c/px-1)*100<=-S.sl){x=i;why="cắt lỗ −"+S.sl+"%";break;}}
+    const open=x<0,xp=open?B[N-1].c:B[x].c;
+    out.push({c:en,sig:e.c,x:open?null:x,px,xp,open,ld:F&&F.ld?F.ld[en]:NaN,L:F&&F.lvl?F.lvl(en,B[en].c):1,net:((S.dir==="long"?xp/px-1:1-xp/px)-0.002)*100,a:e.a,b:e.b,why:open?"đang chờ CMO M30 > "+S.xt:why});free=open?1e9:x;}return out;}
+function recompute(){const x=D[S.coin];for(const k in AN)delete AN[k];if(!x||!x.M3||x.M3.length<100)return;const o={n:S.n,w:S.w,thr:S.thr,p:S.p},L={};for(const k of["H1","M30","M15"])if(x[k])L[k]={B:x[k],dur:TF[k][1]};const B=x.M3,r=confl(B,L,o);if(!r)return;const F=mkFilter(B,x);for(const e of r.ev)e.L=F.lvl?F.lvl(e.c,B[e.c].c):1;const L2={};for(const k of XS)if(x[k])L2[k]={B:x[k],dur:TF[k][1]};AN.M3={m1:m1Piv(x,B),rx:confl(B,L2,o,XS,true),B,dur:18e4,dn:new Array(B.length).fill(true),r,st:fwdStat(B,r.ev,S.hold,0.002),trs:mkTrades(B,null,r.ev,S.hold,r,F),cy:cycAll(x,B),sr:stochRsi2(B.map(b=>b.c)),mc:macd3(B.map(b=>b.c))};}
+// ---- V3.13: CMO làm mượt = trung bình (SMA) n nến của chính khung đó, tính trên chuỗi CMO đã căn theo trục M3 (chỉ dùng nến đã đóng)
+const KM={H1:20,M30:10,M15:5,M3:1,H2:40};
+function smOf(rr,T){rr.sm=rr.sm||{};const key=T+"|"+S.smN;if(rr.sm[key])return rr.sm[key];const al=rr.al[T],k=KM[T]||1,w=Math.max(2,Math.round(S.smN))*k,n=al.length,o=new Array(n).fill(NaN);let s=0,c=0;
+  for(let i=0;i<n;i++){const v=al[i];if(v===v){s+=v;c++;}if(i>=w){const u=al[i-w];if(u===u){s-=u;c--;}}if(c===w)o[i]=s/w;}return rr.sm[key]=o;}
+function smDir(sm,T,i){const k=KM[T]||1,d=sm[i]-sm[i-k];return d!==d?0:d>S.smE?1:d<-S.smE?-1:0;}
+function smCell(rr,T,i){if(!S.smOn)return"";const sm=smOf(rr,T);if(sm[i]!==sm[i])return"<td>-</td>";const d=smDir(sm,T,i);let j=i;while(j>0&&sm[j-1]===sm[j-1]&&smDir(sm,T,j-1)===d)j--;const mins=(i-j+1)*3,ln=mins<120?mins+" phút":(mins/60).toFixed(1)+" giờ";
+  return`<td class="${d<0?"no":d>0?"ok":""}"><b>${d<0?"↓ đang giảm":d>0?"↑ đang tăng":"→ đi ngang"}</b> (${sm[i].toFixed(1)}; khoảng ${ln})</td>`;}
+function summary(){$("cn").textContent=S.coin;const a=AN.M3;if(!a){$("sum").innerHTML='<tr><td class="note">chưa có dữ liệu</td></tr>';$("agree").innerHTML="";return;}
+  const {B,r,st}=a,N=B.length,i=N-1;let rows="";
+  for(const T of TFS){const pv=r.pv[T],lp=pv[pv.length-1],cur=r.al[T][i];rows+=`<tr><td><b>${T}</b></td><td>${cur===cur?cur.toFixed(1):"-"}</td><td>${lp?tf(lp.t)+" (CMO "+lp.v.toFixed(0)+")":"chưa có"}</td><td class="${r.ok[T][i]?"ok":""}">${r.ok[T][i]?"đang có đáy":"không"}</td>${smCell(r,T,i)}</tr>`;}
+  const crossRow="";
+  $("sum").innerHTML='<tr><th>Khung</th><th>CMO hiện tại</th><th>Đáy CMO gần nhất (đã xác nhận)</th><th>Đáy còn hiệu lực</th>'+(S.smOn?"<th>CMO làm mượt (xu hướng)</th>":"")+'</tr>'+rows+crossRow;
+  const ev=r.ev,last=ev[ev.length-1];
+  $("agree").innerHTML=(r.all[i]?'<b class="ok">Lúc này cả 4 khung cùng có đáy CMO còn hiệu lực.</b> ':'Lúc này chưa đủ 4 khung. ')+`Dữ liệu ${N} nến M3 (${(N*18e4/864e5).toFixed(1)} ngày): <b>${ev.length}</b> tín hiệu`+(last?`, gần nhất ${tf(B[last.c].t+18e4)}`:"")+(st.n?`; TB sau ${S.hold} nến ${pc(st.sum/st.n)}, thắng ${(100*st.win/st.n).toFixed(0)}% (nền ${pc(st.bsum/st.bn)})`:"")+".";}
+let SC=null;
+function draw(){const a=AN[S.tf],cv=$("cv");if(!a)return;const SH=80,PHm=360,nv=(S.vcmo?4:0)+((S.vbig&&a.rx&&a.rx.al.H2)?1:0)+(S.vsr?1:0)+(S.vmacd?1:0);cv.style.height=(44+PHm+16+nv*(SH+16)+26)+"px";const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;{const cx=$("cx");cx.width=cv.width;cx.height=cv.height;cx.style.height=cv.style.height;}const g=cv.getContext("2d");g.scale(dpr,dpr);g.clearRect(0,0,w,h);
+  const {B,dn,r}=a,M=r.M,N=B.length,cnt=Math.min(S.cnt,N-1),off=Math.max(-(S.padR||0),Math.min(S.pos,N-cnt)),endS=N-off,end=Math.min(N,endS),start=endS-cnt,L=8,R=(()=>{g.font="12px system-ui";let l=1e99,h=-1e99;for(let i=start;i<end;i++){if(B[i].l<l)l=B[i].l;if(B[i].h>h)h=B[i].h;}if(!(h>l))return 52;const p=(h-l)*.06;return Math.max(44,Math.ceil(Math.max(g.measureText(fmt(l-p)).width,g.measureText(fmt(h+p)).width))+10);})(),cw=w-L-R,bw=cw/(cnt+1),X=i=>L+(i-start)*bw+bw/2,css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const p1=44,ph=PHm,ch=SH,pan=[];let pi=0;const pY=()=>p1+ph+16+(pi++)*(SH+16);const p2s=S.vcmo?TFS.map(()=>pY()):[],pB=(S.vbig&&a.rx)?XS.map(()=>pY()):[],pS=S.vsr?pY():-1,pM=S.vmacd?pY():-1,pEnd=p1+ph+(nv?16+nv*(SH+16)-16:0);let lo=1e99,hi=-1e99;for(let i=start;i<end;i++){lo=Math.min(lo,B[i].l);hi=Math.max(hi,B[i].h);}const pd=(hi-lo)*.06||1e-9;lo-=pd;hi+=pd;
+  const Y=v=>p1+(hi-v)/(hi-lo)*ph;pan.push({y0:p1,y1:p1+ph,pv:y=>hi-(y-p1)/ph*(hi-lo),f:y=>fmt(hi-(y-p1)/ph*(hi-lo))});g.font="12px system-ui";g.strokeStyle=css("--bd");g.strokeRect(L,p1,cw,ph);g.fillStyle=css("--mu");
+  for(let q=0;q<=4;q++){const v=lo+(hi-lo)*q/4;g.beginPath();g.moveTo(L,Y(v));g.lineTo(L+cw,Y(v));g.stroke();g.fillText(fmt(v),L+cw+4,Y(v)+4);}
+  
+  for(const [ti,q] of a.trs.entries()){const xa=X(q.c),xb=q.open?Math.min(L+cw,X(N-1)+bw/2):X(q.x);if(xb<L||xa>L+cw)continue;g.fillStyle=q.net>=0?'rgba(21,128,61,.12)':'rgba(185,28,28,.12)';g.fillRect(Math.max(xa,L),p1,Math.min(xb,L+cw)-Math.max(xa,L),ph);}
+  for(let i=start;i<end;i++){const b=B[i],col=css(b.c>=b.o?"--up":"--dn");g.strokeStyle=g.fillStyle=col;g.beginPath();g.moveTo(X(i),Y(b.h));g.lineTo(X(i),Y(b.l));g.stroke();const y1=Y(Math.max(b.o,b.c)),y2=Y(Math.min(b.o,b.c));g.fillRect(X(i)-Math.max(bw*.32,.5),y1,Math.max(bw*.64,1),Math.max(1,y2-y1));}
+  if(S.vbb){const [bn,bk]=bollPar(),V=[];for(let i=start;i<end;i++)V.push(bollPt(B,i,bn,bk));const f=V.findIndex(q=>q);
+    g.save();g.beginPath();g.rect(L,p1,cw,ph);g.clip();
+    if(f>=0){g.fillStyle="rgba(139,92,246,.08)";g.beginPath();for(let q=f;q<V.length;q++){const x=X(start+q),y=Y(V[q].u);q===f?g.moveTo(x,y):g.lineTo(x,y);}for(let q=V.length-1;q>=f;q--)g.lineTo(X(start+q),Y(V[q].l));g.closePath();g.fill();
+      for(const [key,col] of [["u","#8b5cf6"],["m","#f59e0b"],["l","#8b5cf6"]]){g.strokeStyle=col;g.lineWidth=1.1;g.beginPath();for(let q=f;q<V.length;q++){const x=X(start+q),y=Y(V[q][key]);q===f?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();}}
+    g.restore();
+    }
+  const PL=[];if(S.vcmo)TFS.forEach((T,q)=>PL.push([T,p2s[q],r]));if(S.vbig&&a.rx)XS.forEach((T,q)=>{if(a.rx.al[T])PL.push([T,pB[q],a.rx]);});
+  const leg=(y0,parts)=>{g.font="11px system-ui";const ws=parts.map(p=>g.measureText(p[0]).width);g.globalAlpha=.85;g.fillStyle=css("--sf");g.fillRect(L+3,y0+2,ws.reduce((a,b)=>a+b,0)+8,15);g.globalAlpha=1;let x=L+7;parts.forEach((p,i)=>{g.fillStyle=p[1];g.fillText(p[0],x,y0+13);x+=ws[i];});g.font="12px system-ui";};
+  PL.forEach(([T,y0,rr])=>{let maTxt=null;const CY=v=>y0+ch/2-v/100*ch/2,al=rr.al[T],ok=rr.ok[T];pan.push({y0,y1:y0+ch,f:y=>((y0+ch/2-y)/(ch/2)*100).toFixed(0)});g.strokeStyle=css("--bd");g.strokeRect(L,y0,cw,ch);g.fillStyle="rgba(22,163,74,.13)";for(let i=start;i<end;i++)if(ok[i])g.fillRect(X(i)-bw/2,y0,bw+.5,ch);
+    g.fillStyle=css("--mu");for(const v of[50,0,-50]){g.setLineDash(v?[4,3]:[]);g.strokeStyle=css("--bd");g.beginPath();g.moveTo(L,CY(v));g.lineTo(L+cw,CY(v));g.stroke();g.fillText(v,L+cw+4,CY(v)+4);}
+    g.setLineDash([3,3]);g.strokeStyle="#f59e0b";g.beginPath();g.moveTo(L,CY(S.thr));g.lineTo(L+cw,CY(S.thr));g.stroke();g.setLineDash([]);
+    if(!S.smOn){g.strokeStyle=css("--ac");g.lineWidth=1.4;g.beginPath();let s=false;for(let i=start;i<end;i++){if(al[i]!==al[i]){s=false;continue;}s?g.lineTo(X(i),CY(al[i])):g.moveTo(X(i),CY(al[i]));s=true;}g.stroke();g.lineWidth=1;}
+    if(S.smOn){const sm=smOf(rr,T);g.lineWidth=2.4;for(let i=Math.max(start,1);i<end;i++){const a0=sm[i-1],a1=sm[i];if(a0!==a0||a1!==a1)continue;const d=smDir(sm,T,i);g.strokeStyle=d<0?"#dc2626":d>0?"#16a34a":"#9ca3af";g.beginPath();g.moveTo(X(i-1),CY(a0));g.lineTo(X(i),CY(a1));g.stroke();}g.lineWidth=1;const d=smDir(sm,T,N-1);maTxt={t:"MA"+S.smN+(d<0?" ↓":d>0?" ↑":" →"),c:d<0?"#dc2626":d>0?"#16a34a":"#9ca3af"};}
+    g.fillStyle="#16a34a";for(const p of rr.pv[T])if(p.i>=start&&p.i<end){g.beginPath();g.arc(X(p.i),CY(p.v),3.5,0,7);g.fill();}
+    leg(y0,[["CMO "+T,css("--mu")]].concat(maTxt?[["  "+maTxt.t,maTxt.c]]:[]));});
+  for(const e of r.ev)if(e.c>=start&&e.c<end){const x=X(e.c),y=Y(B[e.c].l)+10,L=e.L||1,on=L>=S.lvl;g.fillStyle=lcol(L,on?1:0.28);g.beginPath();g.moveTo(x,y-7);g.lineTo(x-6,y+4);g.lineTo(x+6,y+4);g.fill();g.font=(on?"bold ":"")+"10px sans-serif";g.textAlign="center";g.fillStyle=lcol(L,on?1:0.4);g.fillText(L,x,y+15);g.textAlign="left";}
+  {const MK=[],P=r.pv.M15||[];if(S.mk15)for(let k=1;k<P.length;k++){const p=P[k],q=P[k-1],e=p.i+5;if(e>=B.length||!(p.v>=q.v))continue;const h=r.al.H1[e],m=r.al.M30[e];if(!(h<S.mkth&&m<S.mkth))continue;MK.push({e,v:p.v,pv:q.v,h,m});}
+   const MK3=[],P3=r.pv.M3||[];if(S.mk3)for(let k=1;k<P3.length;k++){const p=P3[k],q=P3[k-1],e=p.i+S.n;if(e>=B.length||!(p.v>=q.v))continue;const h=r.al.H1[e],m=r.al.M30[e],f=r.al.M15[e];if(!(h<S.mkth&&m<S.mkth&&f<S.mkth))continue;MK3.push({e,v:p.v,pv:q.v,h,m,f});}
+   const MK1=[];if(S.mk1)for(const p of(a.m1||[])){const h=r.al.H1[p.ie],m=r.al.M30[p.ie],f=r.al.M15[p.ie],t3=r.al.M3[p.ie];if(!(h<S.mkth&&m<S.mkth&&f<S.mkth&&t3<S.mkth))continue;MK1.push({e:p.e,v:p.v,pv:p.pv,h,m,f,t3});}
+   $("mkn").textContent=[S.mk15?"M15: "+MK.length:"",S.mk3?"M3: "+MK3.length:"",S.mk1?"M1: "+MK1.length:""].filter(Boolean).join(" · ")+(S.mk15||S.mk3||S.mk1?" điểm trong dữ liệu đã tải.":"");
+   const LS=[...MK.map(m=>({e:m.e,s:`${tf(B[m.e].t+18e4)} · ◆ M15 ${m.v.toFixed(0)} (trước ${m.pv.toFixed(0)}) · H1 ${m.h.toFixed(0)} · M30 ${m.m.toFixed(0)}`})),...MK3.map(m=>({e:m.e,s:`${tf(B[m.e].t+18e4)} · ■ M3 ${m.v.toFixed(0)} (trước ${m.pv.toFixed(0)}) · M15 ${m.f.toFixed(0)} · M30 ${m.m.toFixed(0)} · H1 ${m.h.toFixed(0)}`})),...MK1.map(m=>({e:m.e,s:`${tf(B[m.e].t+18e4)} · ★ M1 ${m.v.toFixed(0)} (trước ${m.pv.toFixed(0)}) · M3 ${m.t3.toFixed(0)} · M15 ${m.f.toFixed(0)} · M30 ${m.m.toFixed(0)} · H1 ${m.h.toFixed(0)}`}))].sort((u,v)=>v.e-u.e).slice(0,40);
+   $("mlst").innerHTML=LS.map(z=>z.s).join("<br>");
+   const lab=(x,y,t,c)=>{g.font="bold 9px sans-serif";g.textAlign="center";g.fillStyle=c;g.fillText(t,x,y+19);g.textAlign="left";};
+   for(const m of MK)if(m.e>=start&&m.e<end){const x=X(m.e),y=Y(B[m.e].l)+34;g.fillStyle="#7c3aed";g.strokeStyle="#fff";g.lineWidth=1.5;g.beginPath();g.moveTo(x,y-8);g.lineTo(x+7,y);g.lineTo(x,y+8);g.lineTo(x-7,y);g.closePath();g.stroke();g.fill();g.lineWidth=1;lab(x,y,"M15","#6d28d9");}
+   for(const m of MK3)if(m.e>=start&&m.e<end){const x=X(m.e),y=Y(B[m.e].l)+56;g.fillStyle="#ea580c";g.strokeStyle="#fff";g.lineWidth=1.5;g.beginPath();g.rect(x-6,y-6,12,12);g.stroke();g.fill();g.lineWidth=1;lab(x,y-2,"M3","#c2410c");}
+   for(const m of MK1)if(m.e>=start&&m.e<end){const x=X(m.e),y=Y(B[m.e].l)+78;g.fillStyle="#db2777";g.strokeStyle="#fff";g.lineWidth=1.5;g.beginPath();for(let q=0;q<10;q++){const ang=-Math.PI/2+q*Math.PI/5,rad=q%2?4.5:9;g.lineTo(x+rad*Math.cos(ang),y+rad*Math.sin(ang));}g.closePath();g.stroke();g.fill();g.lineWidth=1;lab(x,y-2,"M1","#be185d");}}
+  if(a.cy&&S.cyDn)for(const m of a.cy.marks)if(m.i>=start&&m.i<end){let j=0;const x=X(m.i);for(const ind in CYI){const q=CYI[ind];if(!S[q.on]||!m.o[ind])continue;const y=Y(B[m.i].h)-12-j*22;g.drawImage(hand("\u{1F44E}",q.dn,dpr),x-10,y-14,20,20);cyNum(g,m.o[ind],x,y-7);j++;}}
+  if(a.cy&&S.cyUp)for(const m of a.cy.marksUp)if(m.i>=start&&m.i<end){let j=0;const x=X(m.i),y0=Math.min(Y(B[m.i].l)+40,p1+ph-50);for(const ind in CYI){const q=CYI[ind];if(!S[q.on]||!m.o[ind])continue;const y=y0+j*22;g.drawImage(hand("\u{1F44D}",q.up,dpr),x-10,y-14,20,20);cyNum(g,m.o[ind],x,y-1);j++;}}
+  {const lb=[];a.trs.forEach((q,ti)=>{if(q.c>=start&&q.c<end)lb.push({x:X(q.c),t:"V"+(ti+1),col:css("--ac"),p:q.px,m:M[q.c]});if(!q.open&&q.x>=start&&q.x<end)lb.push({x:X(q.x),t:"R"+(ti+1),col:q.net>=0?css("--up"):css("--dn"),p:q.xp,m:M[q.x]});});
+   lb.sort((u,v)=>u.x-v.x);const re=[-1e9,-1e9];for(const l of lb){const r=re[0]<=l.x-34?0:(re[1]<=l.x-34?1:(re[0]<=re[1]?0:1));re[r]=l.x;const y=12+r*20;g.strokeStyle=l.col;g.setLineDash([5,4]);g.beginPath();g.moveTo(l.x,y+9);g.lineTo(l.x,pEnd);g.stroke();g.setLineDash([]);g.fillStyle=l.col;g.beginPath();g.arc(l.x,Y(l.p),3.5,0,7);g.fill();
+     g.font="bold 12px system-ui";const pw=g.measureText(l.t).width+10;g.beginPath();g.roundRect?g.roundRect(l.x-pw/2,y-9,pw,18,9):g.rect(l.x-pw/2,y-9,pw,18);g.fill();g.fillStyle="#fff";g.textAlign="center";g.fillText(l.t,l.x,y+4);g.font="12px system-ui";g.textAlign="left";}}
+  if(S.vsr){const y0=pS,YS=v=>y0+SH-v/100*SH;pan.push({y0,y1:y0+SH,f:y=>((y0+SH-y)/SH*100).toFixed(1)});g.strokeStyle=css("--bd");g.strokeRect(L,y0,cw,SH);g.fillStyle="rgba(37,99,235,.06)";g.fillRect(L,YS(20),cw,y0+SH-YS(20));g.fillStyle="rgba(220,38,38,.06)";g.fillRect(L,y0,cw,YS(80)-y0);
+    g.fillStyle=css("--mu");for(const v of[20,80]){g.setLineDash([4,3]);g.strokeStyle=css("--bd");g.beginPath();g.moveTo(L,YS(v));g.lineTo(L+cw,YS(v));g.stroke();g.fillText(v,L+cw+4,YS(v)+4);}g.setLineDash([]);
+    for(const [arr,col] of[[a.sr.K,"#2563eb"],[a.sr.D,"#f59e0b"]]){g.strokeStyle=col;g.lineWidth=1.4;g.beginPath();let on=false;for(let i=start;i<end;i++){const v=arr[i];if(v!==v){on=false;continue;}on?g.lineTo(X(i),YS(v)):g.moveTo(X(i),YS(v));on=true;}g.stroke();g.lineWidth=1;}leg(y0,[["Stoch RSI  ",css("--mu")],["%K ","#2563eb"],["%D","#f59e0b"]]);}
+  if(S.vmacd){const y0=pM,m=a.mc;let mx=0;for(let i=start;i<end;i++)for(const v of[m.l[i],m.s[i],m.h[i]])if(Math.abs(v)>mx)mx=Math.abs(v);mx=(mx||1)*1.1;const YM=v=>y0+SH/2-v/mx*(SH/2-4);pan.push({y0,y1:y0+SH,f:y=>((y0+SH/2-y)/(SH/2-4)*mx).toPrecision(3)});
+    g.strokeStyle=css("--bd");g.strokeRect(L,y0,cw,SH);g.setLineDash([4,3]);g.beginPath();g.moveTo(L,YM(0));g.lineTo(L+cw,YM(0));g.stroke();g.setLineDash([]);
+    for(let i=start;i<end;i++){const v=m.h[i];g.fillStyle=v>=0?"rgba(22,163,74,.55)":"rgba(220,38,38,.55)";const y=YM(v),z=YM(0);g.fillRect(X(i)-Math.max(bw*.35,.5),Math.min(y,z),Math.max(bw*.7,1),Math.max(1,Math.abs(y-z)));}
+    for(const [arr,col] of[[m.l,"#2563eb"],[m.s,"#f59e0b"]]){g.strokeStyle=col;g.lineWidth=1.3;g.beginPath();for(let i=start;i<end;i++)i===start?g.moveTo(X(i),YM(arr[i])):g.lineTo(X(i),YM(arr[i]));g.stroke();g.lineWidth=1;}leg(y0,[["MACD  ",css("--mu")],["đường ","#2563eb"],["tín hiệu","#f59e0b"]]);}
+  g.fillStyle=css("--mu");g.textAlign="center";const st=Math.max(1,Math.round(cnt/8));for(let i=start;i<end;i+=st)g.fillText(tf(B[i].t),Math.min(Math.max(X(i),40),L+cw-30),h-6);g.textAlign="left";SC={start,end,endS,dt:N>1?B[N-1].t-B[N-2].t:18e4,L,bw,cw,B,M,dn,al:r.al,rx:a.rx,sr:a.sr,mc:a.mc,g:{p1,pEnd,w,h,R,pan}};drawCross();}
+let drag=null;
+$("cv").addEventListener("wheel",e=>{e.preventDefault();if(!SC)return;const r=$("cv").getBoundingClientRect();zoomAt(Math.min(1,Math.max(0,(e.clientX-r.left-SC.L)/SC.cw)),e.deltaY<0?.8:1.25);},{passive:false});
+// ---- V3.3: chụm 2 ngón để phóng to/thu nhỏ trên điện thoại (giữ nguyên kéo 1 ngón, lăn chuột, nút Phóng to/Thu nhỏ)
+const PT=new Map();let pinch=null;
+function pinchStart(){const v=[...PT.values()];if(v.length<2||!SC)return;const a=AN[S.tf];if(!a)return;const r=$("cv").getBoundingClientRect(),mx=(v[0].x+v[1].x)/2,fx=Math.min(1,Math.max(0,(mx-r.left-SC.L)/SC.cw));pinch={d:Math.max(10,Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)),cnt:S.cnt,idx:a.B.length-S.pos-S.cnt+fx*S.cnt};}
+function pinchMove(){const v=[...PT.values()];if(!pinch||v.length<2||!SC)return;const a=AN[S.tf];if(!a)return;const N=a.B.length,r=$("cv").getBoundingClientRect(),mx=(v[0].x+v[1].x)/2,fx=Math.min(1,Math.max(0,(mx-r.left-SC.L)/SC.cw)),d=Math.max(10,Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y));
+  S.cnt=Math.max(30,Math.min(Math.round(pinch.cnt*pinch.d/d),N-1));S.pos=N-S.cnt-(pinch.idx-fx*S.cnt);CR=null;fit();draw();$("tip").style.display="none";}
+function ptEnd(e){const q=PT.get(e.pointerId),tap=e.type==="pointerup"&&e.pointerType==="touch"&&q&&!q.mv&&PT.size===1&&!pinch;PT.delete(e.pointerId);if(tap)hover(e.clientX,e.clientY);pinch=null;if(PT.size>=2){pinchStart();drag=null;}else if(PT.size===1){const q=[...PT.values()][0];drag={x:q.x,pos:S.pos};}else drag=null;}
+$("cv").addEventListener("pointerdown",e=>{if(RL.on){rulerClick(e);return;}PT.set(e.pointerId,{x:e.clientX,y:e.clientY,s:{x:e.clientX,y:e.clientY},mv:false});$("cv").setPointerCapture(e.pointerId);if(PT.size>=2){drag=null;pinchStart();}else drag={x:e.clientX,pos:S.pos};});
+$("cv").addEventListener("pointerup",ptEnd);$("cv").addEventListener("pointercancel",ptEnd);
+$("cv").addEventListener("dblclick",()=>{S.cnt=200;S.pos=-(S.padR||0);fit();draw();});
+$("zin").onclick=()=>zoomAt(.5,.7);$("zout").onclick=()=>zoomAt(.5,1.4);$("zrst").onclick=()=>{S.cnt=200;S.pos=-(S.padR||0);fit();draw();};
+$("more").onclick=async()=>{if(busy||!D[S.coin])return;busy=true;const inst=S.coin,k=S.tf,x=D[inst];try{const add=await older(inst,k,k==="M1"||k==="M3"?3000:2000);
+  for(const h of["H1","M30","M15"])while(x[h][0].t>x[k][0].t-30*TF[h][1]){if(!await older(inst,h,300))break;}$("msg").textContent=`Đã tải thêm ${add} nến ${k} (tổng ${x[k].length})`;}catch(e){$("msg").textContent="Lỗi: "+e.message;}busy=false;all();};
+// ---- V3.3: dấu cộng lớn nét đứt để gióng bằng chuột (kiểu OKX): đường dọc bám theo nến, đường ngang theo chuột, nhãn giá/chỉ báo bên phải, nhãn giờ ở dưới
+let CR=null;
+function drawCross(){drawCross0();drawRuler();}
+function drawCross0(){const cx=$("cx"),g=cx.getContext("2d"),dpr=devicePixelRatio||1;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cx.width,cx.height);if(!CR||!SC||!SC.g)return;g.scale(dpr,dpr);
+  const G=SC.g,i=SC.start+Math.floor((CR.x-SC.L)/SC.bw);if(i<SC.start||i>=SC.endS||CR.y<G.p1||CR.y>G.pEnd)return;
+  const x=SC.L+(i-SC.start)*SC.bw+SC.bw/2,y=CR.y,R0=SC.L+SC.cw;
+  g.save();g.strokeStyle="rgba(120,128,145,.95)";g.lineWidth=1;g.setLineDash([5,4]);g.beginPath();g.moveTo(x,G.p1);g.lineTo(x,G.pEnd);g.moveTo(SC.L,y);g.lineTo(R0,y);g.stroke();g.setLineDash([]);
+  g.font="11px system-ui";g.textBaseline="middle";const box=(t,bx,by,bwid)=>{g.fillStyle="#3b4252";g.beginPath();g.roundRect?g.roundRect(bx,by,bwid,18,3):g.rect(bx,by,bwid,18);g.fill();g.fillStyle="#fff";g.textAlign="center";g.fillText(t,bx+bwid/2,by+9);};
+  const pn=G.pan.find(q=>y>=q.y0&&y<=q.y1);if(pn){const t=pn.f(y),tw=g.measureText(t).width+10,bwid=Math.min(Math.max(tw,G.R-4),G.w-R0-2);box(t,R0+2,Math.min(Math.max(y-9,0),G.h-18),bwid);}
+  const t2=tf(i<SC.end?SC.B[i].t:SC.B[SC.B.length-1].t+(i-SC.B.length+1)*SC.dt),tw2=g.measureText(t2).width+14;box(t2,Math.min(Math.max(x-tw2/2,SC.L),R0-tw2),G.h-22,tw2);g.restore();}
+function hover(px,py){if(!SC)return;const r=$("cv").getBoundingClientRect();CR={x:px-r.left,y:py-r.top};drawCross();const i=SC.start+Math.floor((px-r.left-SC.L)/SC.bw);if(i<SC.start||i>=SC.end){$("tip").style.display="none";return;}const b=SC.B[i];
+  $("tip").style.display=S.vtip?"block":"none";$("tip").style.left=Math.min(px+14,innerWidth-190)+"px";$("tip").style.top=(py+12)+"px";$("tip").innerHTML=`${tf(b.t)}<br>O ${fmt(b.o)} H ${fmt(b.h)}<br>L ${fmt(b.l)} C ${fmt(b.c)}<br>CMO ${TFS.map(T=>{const v=SC.al[T][i];return T+" "+(v===v?v.toFixed(0):"-");}).join(" · ")}${SC.rx?"<br>CMO "+XS.filter(T=>SC.rx.al[T]).map(T=>{const v=SC.rx.al[T][i];return T+" "+(v===v?v.toFixed(0):"-");}).join(" · ")+" (chỉ tham khảo)":""}<br>Stoch RSI %K ${SC.sr.K[i]===SC.sr.K[i]?SC.sr.K[i].toFixed(1):"-"} · %D ${SC.sr.D[i]===SC.sr.D[i]?SC.sr.D[i].toFixed(1):"-"}<br>MACD ${SC.mc.l[i].toPrecision(3)} · tín hiệu ${SC.mc.s[i].toPrecision(3)}${bollTip(SC.B,i)}`;}
+$("cv").addEventListener("pointermove",e=>{const q0=PT.get(e.pointerId);if(q0){q0.x=e.clientX;q0.y=e.clientY;if(Math.hypot(q0.x-q0.s.x,q0.y-q0.s.y)>8)q0.mv=true;}if(PT.size>=2){pinchMove();return;}if(drag&&SC){CR=null;S.pos=drag.pos+Math.round((e.clientX-drag.x)/SC.bw);fit();draw();$("tip").style.display="none";return;}if(!SC)return;hover(e.clientX,e.clientY);});
+
+// ---- V3.17: thước đo % chênh lệch giá
+const RL={on:false,a:null,b:null,fix:false};
+function t2i(t){const B=SC.B,n=B.length;if(t>=B[n-1].t)return n-1+(t-B[n-1].t)/SC.dt;let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi)>>1;if(B[m].t<t)lo=m+1;else hi=m;}return lo;}
+function i2t(i){const B=SC.B;return i<B.length?B[Math.max(0,i)].t:B[B.length-1].t+(i-B.length+1)*SC.dt;}
+function rulerPt(px,py){if(!SC||!SC.g)return null;const r=$("cv").getBoundingClientRect(),x=px-r.left,y=py-r.top,pn=SC.g.pan[0];if(!pn||!pn.pv)return null;let i=SC.start+Math.floor((x-SC.L)/SC.bw);i=Math.max(SC.start,Math.min(SC.endS-1,i));return{t:i2t(i),p:pn.pv(y)};}
+function rulerClick(e){e.preventDefault();const q=rulerPt(e.clientX,e.clientY);if(!q)return;if(RL.fix||!RL.a){RL.a=q;RL.b=q;RL.fix=false;}else{RL.b=q;RL.fix=true;}drawCross();}
+$("cv").addEventListener("pointermove",e=>{if(RL.on&&RL.a&&!RL.fix){const q=rulerPt(e.clientX,e.clientY);if(q){RL.b=q;drawCross();}}});
+function rulerSet(on){RL.on=on;if(!on){RL.a=RL.b=null;RL.fix=false;}$("rul").textContent="📏 Thước: "+(on?"bật (bấm 2 điểm)":"tắt");$("cv").style.cursor=on?"cell":"crosshair";drawCross();}
+$("rul").onclick=()=>rulerSet(!RL.on);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&RL.on)rulerSet(false);});
+function drawRuler(){if(!RL.on||!RL.a||!RL.b||!SC||!SC.g)return;const cx=$("cx"),g=cx.getContext("2d"),dpr=devicePixelRatio||1,G=SC.g,pn=G.pan[0];g.setTransform(1,0,0,1,0,0);g.scale(dpr,dpr);
+  const X=t=>SC.L+(t2i(t)-SC.start)*SC.bw+SC.bw/2,Y=p=>{const lo=pn.pv(pn.y1),hi=pn.pv(pn.y0);return pn.y0+(hi-p)/(hi-lo)*(pn.y1-pn.y0);};
+  const x1=X(RL.a.t),y1=Y(RL.a.p),x2=X(RL.b.t),y2=Y(RL.b.p),up=RL.b.p>=RL.a.p,col=up?"#16a34a":"#dc2626";
+  g.save();g.beginPath();g.rect(SC.L,G.p1,SC.cw,G.pEnd-G.p1);g.clip();
+  g.fillStyle=up?"rgba(22,163,74,.15)":"rgba(220,38,38,.15)";g.fillRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));
+  g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  for(const [x,y] of[[x1,y1],[x2,y2]]){g.fillStyle=col;g.beginPath();g.arc(x,y,3.5,0,7);g.fill();}
+  const pc=(RL.b.p-RL.a.p)/RL.a.p*100,nb=Math.round(t2i(RL.b.t)-t2i(RL.a.t)),ms=Math.abs(RL.b.t-RL.a.t),mn=Math.round(ms/6e4),dur=mn>=1440?(mn/1440).toFixed(1)+" ngày":mn>=60?Math.floor(mn/60)+"g"+(mn%60?(" "+mn%60+"p"):""):mn+" phút";
+  const l1=(pc>=0?"+":"")+pc.toFixed(2)+"%",l2=fmt(RL.a.p)+" → "+fmt(RL.b.p)+" ("+(RL.b.p>=RL.a.p?"+":"")+fmt(RL.b.p-RL.a.p)+")",l3=Math.abs(nb)+" nến · "+dur;
+  g.font="bold 14px system-ui";const w1=g.measureText(l1).width;g.font="11px system-ui";const bw=Math.max(w1,g.measureText(l2).width,g.measureText(l3).width)+16,bh=52;
+  let bx=Math.min(Math.max((x1+x2)/2-bw/2,SC.L+2),SC.L+SC.cw-bw-2),by=(up?Math.min(y1,y2)-bh-8:Math.max(y1,y2)+8);by=Math.min(Math.max(by,G.p1+2),G.pEnd-bh-2);
+  g.fillStyle=col;g.beginPath();g.roundRect?g.roundRect(bx,by,bw,bh,5):g.rect(bx,by,bw,bh);g.fill();g.fillStyle="#fff";g.textAlign="center";g.textBaseline="middle";
+  g.font="bold 14px system-ui";g.fillText(l1,bx+bw/2,by+13);g.font="11px system-ui";g.fillText(l2,bx+bw/2,by+30);g.fillText(l3,bx+bw/2,by+43);g.restore();}
+$("cv").addEventListener("pointerleave",e=>{if(e.pointerType&&e.pointerType!=="mouse")return;$("tip").style.display="none";CR=null;drawCross();});
+async function loadCoin(){if(busy){setTimeout(loadCoin,500);return;}busy=true;const inst=S.coin;try{D[inst]=D[inst]||{};for(const k of["D1","H1","M30","M15","M3","M1"])if(!D[inst][k])D[inst][k]=await load(inst,k);else await refresh(inst,k);for(const k of XS){try{if(!D[inst][k])D[inst][k]=await load(inst,k);else await refresh(inst,k);}catch(e){}}$("msg").textContent="Cập nhật lúc "+new Date().toLocaleTimeString("vi-VN");}catch(e){$("msg").textContent="Lỗi: "+e.message;}
+  busy=false;nextAt=Date.now()+6e4;all();}
+function cfgText(){const T={none:'không lọc',h1:'EMA50 H1 ≥ EMA200 H1',p200:'giá ≥ EMA200 H1',d50:'giá ≥ EMA50 ngày',both:'EMA50 H1 ≥ 200 và giá ≥ EMA50 ngày'};return '<b>'+VER+'</b> · đáy CMO kỳ '+S.p+' (≤ '+S.thr+') · mua: '+(S.en==='red'?'nến đỏ kế tiếp':'nến tín hiệu')+' · '+lvName(S.lvl)+' · thoát: '+(S.xm==='m30'?'CMO M30 > '+S.xt+(S.xc>0?' (tối đa '+S.xc+' nến)':''):'giữ '+S.hold+' nến')+' · cắt lỗ: '+(S.sl>0?S.sl+'%':'không');}
+function all(){$("cfg").innerHTML=cfgText();recompute();summary();cycView();tradesView();fit();draw();}
+function tradesView(){const a=AN[S.tf];$("tn").textContent=S.tf;if(!a){$("trs").innerHTML="";$("kp").innerHTML="";return;}const {B,dur,trs}=a,sh=S.dir!=="long",vo=sh?"Bán khống":"Mua",ra=sh?"Mua lại":"Bán",cl=trs.filter(q=>!q.open),n=cl.length,sm=cl.reduce((s,q)=>s+q.net,0),w=cl.filter(q=>q.net>0).length;
+  $("kp").innerHTML=`<span><b>${n}</b> lệnh đã đóng</span><span>thắng <b>${n?(100*w/n).toFixed(0):0}%</b></span><span>TB mỗi lệnh sau phí <b>${n?(sm/n).toFixed(2):"-"}%</b></span><span>tổng <b>${sm.toFixed(1)}%</b></span>${trs.some(q=>q.open)?'<span class="ok">đang giữ 1 lệnh</span>':""}${trs.blocked?'<span class="note">'+trs.blocked+' tín hiệu bị bộ lọc chặn</span>':""}${trs.pend!==undefined?'<span class="ok">có tín hiệu lúc '+tf(B[trs.pend].t+dur)+', đang chờ nến đỏ để mua</span>':""}`;
+  let h='<table><tr><th>Lệnh</th><th>'+vo+' lúc ('+(S.en==="red"?"đóng cửa nến đỏ tiếp theo":"đóng cửa nến tín hiệu")+')</th><th>Giá '+vo.toLowerCase()+'</th><th>'+ra+' lúc</th><th>Giá '+ra.toLowerCase()+'</th><th>Lãi/lỗ sau phí</th><th>CMO lúc vào (H1 / M30 / M15 / M3)</th><th>Mức lọc</th><th>Hồi M15 trước (%)</th><th>Thoát vì</th></tr>';
+  for(let i=trs.length-1,k=0;i>=0&&k<150;i--,k++){const q=trs[i];h+=`<tr><td><b>V${i+1}→${q.open?"…":"R"+(i+1)}</b></td><td>${tf(B[q.c].t+dur)}</td><td>${fmt(q.px)}</td><td>${q.open?"đang giữ":tf(B[q.x].t+dur)}</td><td>${fmt(q.xp)}${q.open?" (tạm tính)":""}</td><td class="${q.net>=0?"ok":"no"}">${q.net>=0?"+":""}${q.net.toFixed(2)}%</td><td>${TFS.map(T=>a.r.al[T][q.c].toFixed(0)).join(" / ")}</td><td><span style="background:${lcol(q.L)};color:#fff;border-radius:999px;padding:1px 8px;font-weight:bold">${q.L}</span></td><td>${q.ld===q.ld?q.ld.toFixed(2):"-"}</td><td>${q.why}</td></tr>`;}
+  $("trs").innerHTML=trs.length?h+"</table>":'<p class="note">Chưa có lệnh nào trong dữ liệu đã tải (cần cả 4 khung cùng có đáy CMO).</p>';}
+function fit(){const a=AN[S.tf];if(!a)return;const N=a.B.length;S.cnt=Math.max(30,Math.min(Math.round(S.cnt),N-1));S.pos=Math.max(-(S.padR||0),Math.min(Math.round(S.pos),N-S.cnt));
+  $("cnt").min=30;$("cnt").max=N-1;$("cnt").value=S.cnt;$("pos").min=-(S.padR||0);$("pos").max=N-S.cnt;$("pos").value=S.pos;}
+function zoomAt(fx,fac){const a=AN[S.tf];if(!a)return;const N=a.B.length,idx=N-S.pos-S.cnt+fx*S.cnt;S.cnt=Math.max(30,Math.min(Math.round(S.cnt*fac),N-1));S.pos=N-S.cnt-(idx-fx*S.cnt);fit();draw();}
+async function older(inst,k,n){const B=D[inst][k],m=new Map();let old=B[0].t;while(m.size<n){const r=await jget(`${API}history-candles?instId=${inst}&bar=${TF[k][0]}&after=${old}&limit=100`);if(!r.length)break;r.map(rb).filter(b=>b.ok).forEach(b=>m.set(b.t,b));const no=Math.min(...r.map(x=>+x[0]));if(no>=old)break;old=no;$("msg").textContent=`Đang tải thêm ${inst} ${k}: +${m.size}`;await sleep(120);}
+  const o=[...m.values()].sort((a,b)=>a.t-b.t);D[inst][k]=o.concat(B);return o.length;}
+async function tick(){if(busy||!D[S.coin])return;busy=true;try{let add=0;for(const k of["M3","M15","M30","H1","D1","M1",...XS]){if(!D[S.coin][k])continue;const n=await refresh(S.coin,k);if(k===S.tf)add=n;}if(S.pos>0)S.pos+=add;$("msg").textContent="Cập nhật lúc "+new Date().toLocaleTimeString("vi-VN");}catch(e){$("msg").textContent="Lỗi làm mới: "+e.message+" (thử lại sau 60 giây)";}busy=false;nextAt=Date.now()+6e4;all();}
+$("coin").innerHTML=COINS.map(c=>`<option>${c}</option>`).join("");$("coin").value=S.coin;
+$("lvl").innerHTML=LV.map((q,i)=>`<option value="${i+1}">${lvName(i+1)}</option>`).join("");
+$("leg").style.background="linear-gradient(90deg,"+[1,8,15,22,30].map(k=>lcol(k)).join(",")+")";
+$("lvt").innerHTML="<tr><th>Mức</th><th>Xu hướng</th><th>Biến động M30</th><th>Hồi M15</th></tr>"+LV.map((q,i)=>`<tr><td><span style="background:${lcol(i+1)};color:#fff;border-radius:999px;padding:0 7px;font-weight:bold">${i+1}</span></td><td>${TN[q[0]]}</td><td>≥ ${q[1]}%</td><td>≥ ${q[2]}%</td></tr>`).join("");
+const IDS=["smOn","smN","smE","mk15","mk3","mk1","mkth","xm","xt","xc","lvl","sl","hold","cyDn","cyUp","cyC","cyS","cyM","cyR","cyRs","cyRm","cyk","cnt","pos","vcmo","vbig","vsr","vmacd","vbb","vtip","bbn","bbk","padR","rsi","stp","sk","sd","mf","ms","mg"];
+for(const id of IDS){const el=$(id);if(id==="cnt")el.value=S.cnt;else if(id==="pos")el.value=S.pos;else if(el.type==="checkbox")el.checked=S[id];else el.value=S[id];}
+$("coin").onchange=e=>{S.coin=e.target.value;S.pos=-(S.padR||0);loadCoin();};
+for(const id of IDS){const f=()=>{const el=$(id);S[id]=el.type==="checkbox"?el.checked:(["xm","en"].includes(id)?el.value:+el.value);if(id==="cyC"||id==="cyS"||id==="cyM"||id==="cyDn"||id==="cyUp"){cycView();draw();return;}if(id==="padR"){S.padR=Math.max(0,Math.min(100,Math.round(S.padR)||0));if(S.pos<=0)S.pos=-S.padR;fit();draw();return;}if(id==="mk15"||id==="mk3"||id==="mk1"||id==="mkth"||id==="vcmo"||id==="vsr"||id==="vmacd"||id==="vbb"||id==="bbn"||id==="bbk"){draw();return;}if(id==="cnt"||id==="pos"||id==="tf"){if(id==="tf")S.pos=-(S.padR||0);tradesView();fit();draw();return;}all();};$(id).addEventListener("input",f);$(id).addEventListener("change",f);}
+addEventListener("resize",draw);
+let paused=false,nextAt=0;setInterval(()=>{const left=Math.max(0,Math.round((nextAt-Date.now())/1000));$("cd").textContent=paused?"đã tạm dừng":nextAt?"làm mới sau "+left+"s":"";if(!paused&&!busy&&nextAt&&Date.now()>=nextAt)tick();},1000);
+$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Tiếp tục":"Tạm dừng";if(!paused)nextAt=Date.now();};
+$("addc").onclick=()=>{let v=$("custom").value.trim().toUpperCase();if(!v)return;if(!v.includes("-"))v+="-USDT";if(!COINS.includes(v)){COINS.push(v);$("coin").innerHTML=COINS.map(c=>`<option>${c}</option>`).join("");}$("coin").value=v;S.coin=v;S.pos=-(S.padR||0);$("custom").value="";loadCoin();};
+loadCoin();
+</script></div></body></html>
