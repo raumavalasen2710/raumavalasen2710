@@ -1,24 +1,38 @@
-// Mở đúng trang biểu đồ V3.17 bằng trình duyệt ẩn, đọc các ngôi sao hồng ★ M1 mới nhất, gửi thông báo ntfy.
+// V2: báo khi có TÍN HIỆU VÀO (mũi tên), ★ hồng (M1), ■ cam (M3), ◆ tím (M15). Kèm ảnh biểu đồ. Mỗi lượt chạy gộp thành 1 thông báo.
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const TOPIC=process.env.NTFY_TOPIC||"",WINDOW_MIN=+(process.env.WINDOW_MIN||30),DRY=!!process.env.DRY_RUN,MOCK=process.env.MOCK_JSON;
+const NAME={sig:"Tin hieu vao",m1:"Sao hong M1",m3:"Vuong cam M3",m15:"Thoi tim M15"};
+const VN={sig:"▲ Tín hiệu vào",m1:"★ M1",m3:"■ M3",m15:"◆ M15"};
+const enc=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+Buffer.from(s,"utf8").toString("base64")+"?=";
 (async()=>{
-  const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  const b=await chromium.launch();const p=await b.newPage({viewport:{width:1100,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   if(MOCK){const T=JSON.parse(fs.readFileSync(MOCK));await p.route(/okx\.com\/api\/v5\/market\//,r=>{const u=new URL(r.request().url());const B=T[u.searchParams.get('bar')];const lim=+u.searchParams.get('limit');let hi=B.length;if(u.pathname.endsWith('/history-candles')){const a=+u.searchParams.get('after');let lo=0,h=B.length;while(lo<h){const m=(lo+h)>>1;if(B[m][0]<a)lo=m+1;else h=m;}hi=lo;}
     r.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify({code:'0',msg:'',data:B.slice(Math.max(0,hi-lim),hi).reverse().map(x=>[String(x[0]),String(x[1]),String(x[2]),String(x[3]),String(x[4]),'0','0','0','1'])})});});}
   await p.goto('file://'+path.resolve('index.html'));
-  try{await p.waitForFunction(()=>typeof AN!=='undefined'&&AN.M3&&AN.M3.m1,null,{timeout:240000});}
+  try{await p.waitForFunction(()=>typeof AN!=='undefined'&&AN.M3&&AN.M3.m1&&AN.M3.r,null,{timeout:240000});}
   catch(e){const msg=await p.evaluate(()=>document.getElementById('msg').textContent).catch(()=>"?");console.error("Không tải được dữ liệu:",msg,errs);await b.close();process.exit(2);}
-  const res=await p.evaluate(()=>{const a=AN.M3,B=a.B,r=a.r,out=[];for(const q of a.m1){const h=r.al.H1[q.ie],m=r.al.M30[q.ie],f=r.al.M15[q.ie],t3=r.al.M3[q.ie];if(!(h<S.mkth&&m<S.mkth&&f<S.mkth&&t3<S.mkth))continue;out.push({t:B[q.e].t+18e4,price:B[q.e].c,v:q.v,pv:q.pv,h,m,f,t3});}
-    return{stars:out,last:B[B.length-1].t+18e4,lastPrice:B[B.length-1].c};});
+  const res=await p.evaluate(()=>{const a=AN.M3,B=a.B,r=a.r,out=[],T=e=>B[e].t+18e4,al=r.al,th=S.mkth;
+    for(const e of r.ev){if((e.L||1)>=S.lvl)out.push({k:"sig",t:T(e.c),price:B[e.c].c,txt:"mức "+(e.L||1)});}
+    for(const q of a.m1){const h=al.H1[q.ie],m=al.M30[q.ie],f=al.M15[q.ie],t3=al.M3[q.ie];if(!(h<th&&m<th&&f<th&&t3<th))continue;out.push({k:"m1",t:T(q.e),price:B[q.e].c,txt:"CMO M1 "+q.v.toFixed(0)+" (trước "+q.pv.toFixed(0)+")"});}
+    const P3=r.pv.M3||[];for(let k=1;k<P3.length;k++){const p=P3[k],q=P3[k-1],e=p.i+S.n;if(e>=B.length||!(p.v>=q.v))continue;const h=al.H1[e],m=al.M30[e],f=al.M15[e];if(!(h<th&&m<th&&f<th))continue;out.push({k:"m3",t:T(e),price:B[e].c,txt:"CMO M3 "+p.v.toFixed(0)+" (trước "+q.v.toFixed(0)+")"});}
+    const P15=r.pv.M15||[];for(let k=1;k<P15.length;k++){const p=P15[k],q=P15[k-1],e=p.i+5;if(e>=B.length||!(p.v>=q.v))continue;const h=al.H1[e],m=al.M30[e];if(!(h<th&&m<th))continue;out.push({k:"m15",t:T(e),price:B[e].c,txt:"CMO M15 "+p.v.toFixed(0)+" (trước "+q.v.toFixed(0)+")"});}
+    return{out,last:B[B.length-1].t+18e4};});
+  let st={};try{const raw=fs.readFileSync('last.txt','utf8').trim();st=raw.startsWith('{')?JSON.parse(raw):{m1:+raw||0};}catch(e){}
+  const now=Date.now(),fresh=res.out.filter(s=>s.t>(st[s.k]||0)&&s.t>now-WINDOW_MIN*6e4&&s.t<=now+6e4).sort((x,y)=>x.t-y.t);
+  console.log(`Nến M3 mới nhất đóng lúc ${new Date(res.last).toISOString()}; tổng ${res.out.length} điểm; mới cần báo: ${fresh.length}`);
+  if(!fresh.length){await b.close();return;}
+  // ảnh biểu đồ
+  let png=null;try{await p.evaluate(()=>{paused=true;S.cnt=140;S.pos=-(S.padR||10);fit();draw();document.getElementById('tip').style.display='none';});png=await p.locator('#cvw').screenshot();if(process.env.SAVE_PNG)fs.writeFileSync(process.env.SAVE_PNG,png);}catch(e){console.error("không chụp được ảnh",e.message);}
   await b.close();
-  const last=+fs.readFileSync('last.txt','utf8').trim()||0,now=Date.now();
-  const fresh=res.stars.filter(s=>s.t>last&&s.t>now-WINDOW_MIN*6e4&&s.t<=now+6e4).sort((x,y)=>x.t-y.t);
-  console.log(`Tổng ${res.stars.length} sao trong dữ liệu; nến M3 mới nhất đóng lúc ${new Date(res.last).toISOString()}; sao mới cần báo: ${fresh.length}`);
-  for(const s of fresh){
-    const hhmm=new Date(s.t+7*36e5).toISOString().slice(11,16);
-    const body=`NEAR ${s.price.toFixed(4)} · lúc ${hhmm} (giờ VN)\nCMO M1 ${s.v.toFixed(0)} (đáy trước ${s.pv.toFixed(0)})\nM3 ${s.t3.toFixed(0)} · M15 ${s.f.toFixed(0)} · M30 ${s.m.toFixed(0)} · H1 ${s.h.toFixed(0)}\nChỉ là nhắc nhở, chưa có bằng chứng thắng được thị trường.`;
-    if(DRY||!TOPIC){console.log("[DRY] ★ M1\n"+body);}
-    else{const r=await fetch('https://ntfy.sh/'+encodeURIComponent(TOPIC),{method:'POST',body,headers:{Title:'Sao hong M1 - NEAR',Priority:'4',Tags:'star'}});console.log('ntfy',r.status);if(!r.ok)process.exit(3);}
-    fs.writeFileSync('last.txt',String(s.t));
-  }
+  const kinds=[...new Set(fresh.map(s=>s.k))],hh=t=>new Date(t+7*36e5).toISOString().slice(11,16);
+  const title="NEAR: "+kinds.map(k=>VN[k]).join(" + "),last=fresh[fresh.length-1];
+  const msg="NEAR "+last.price.toFixed(4)+" · "+fresh.slice(-6).map(s=>VN[s.k]+" "+hh(s.t)+" ("+s.txt+")").join(" ; ")+(fresh.length>6?" ; … và "+(fresh.length-6)+" điểm cũ hơn":"")+" · giờ VN. Chỉ là nhắc nhở.";
+  const pri=kinds.includes("sig")?"5":"4";
+  if(DRY||!TOPIC){console.log("[DRY]",title,"\n"+msg);}
+  else{const url='https://ntfy.sh/'+encodeURIComponent(TOPIC);let r;
+    if(png){r=await fetch(url,{method:'PUT',body:png,headers:{Filename:'bieu-do.png',Title:enc(title),Message:enc(msg),Priority:pri,Tags:'chart_with_upwards_trend'}});console.log('ntfy anh',r.status);}
+    if(!png||!r.ok){r=await fetch(url,{method:'POST',body:msg,headers:{Title:enc(title),Priority:pri}});console.log('ntfy chu',r.status);}
+    if(!r.ok)process.exit(3);}
+  for(const s of fresh)st[s.k]=Math.max(st[s.k]||0,s.t);
+  fs.writeFileSync('last.txt',JSON.stringify(st));
 })();
