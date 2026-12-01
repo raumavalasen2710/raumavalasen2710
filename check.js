@@ -1,6 +1,6 @@
 // V2: báo khi có TÍN HIỆU VÀO (mũi tên), ★ hồng (M1), ■ cam (M3), ◆ tím (M15). Kèm ảnh biểu đồ. Mỗi lượt chạy gộp thành 1 thông báo.
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
-const TOPIC=process.env.NTFY_TOPIC||"",WINDOW_MIN=+(process.env.WINDOW_MIN||30),DRY=!!process.env.DRY_RUN,MOCK=process.env.MOCK_JSON;
+const TOPIC=process.env.NTFY_TOPIC||"",WINDOW_MIN=+(process.env.WINDOW_MIN||180),DRY=!!process.env.DRY_RUN,MOCK=process.env.MOCK_JSON;
 const NAME={sig:"Tin hieu vao",m1:"Sao hong M1",m3:"Vuong cam M3",m15:"Thoi tim M15"};
 const VN={sig:"▲ Tín hiệu vào",m1:"★ M1",m3:"■ M3",m15:"◆ M15"};
 const enc=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+Buffer.from(s,"utf8").toString("base64")+"?=";
@@ -26,7 +26,7 @@ const enc=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+Buffer.from(s,"utf8").toStr
   await b.close();
   const kinds=[...new Set(fresh.map(s=>s.k))],hh=t=>new Date(t+7*36e5).toISOString().slice(11,16);
   const title="NEAR: "+kinds.map(k=>VN[k]).join(" + "),last=fresh[fresh.length-1];
-  const msg="NEAR "+last.price.toFixed(4)+" · "+fresh.slice(-6).map(s=>VN[s.k]+" "+hh(s.t)+" ("+s.txt+")").join(" ; ")+(fresh.length>6?" ; … và "+(fresh.length-6)+" điểm cũ hơn":"")+" · giờ VN. Chỉ là nhắc nhở.";
+  const msg="NEAR "+last.price.toFixed(4)+" · "+fresh.slice(-6).map(s=>VN[s.k]+" "+hh(s.t)+" ("+s.txt+")").join(" ; ")+(fresh.length>6?" ; … và "+(fresh.length-6)+" điểm cũ hơn":"")+" · giờ VN."+(Date.now()-last.t>10*6e4?" (báo trễ "+Math.round((Date.now()-last.t)/6e4)+" phút do GitHub chạy chậm)":"")+" Chỉ là nhắc nhở.";
   const pri=kinds.includes("sig")?"5":"4";
   if(DRY||!TOPIC){console.log("[DRY]",title,"\n"+msg);}
   else{const url='https://ntfy.sh/'+encodeURIComponent(TOPIC);let r;
