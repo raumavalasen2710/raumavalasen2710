@@ -16,15 +16,21 @@ const enc=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+Buffer.from(s,"utf8").toStr
     for(const q of a.m1){const h=al.H1[q.ie],m=al.M30[q.ie],f=al.M15[q.ie],t3=al.M3[q.ie];if(!(h<th&&m<th&&f<th&&t3<th))continue;out.push({k:"m1",t:T(q.e),price:B[q.e].c,txt:"CMO M1 "+q.v.toFixed(0)+" (trước "+q.pv.toFixed(0)+")"});}
     const P3=r.pv.M3||[];for(let k=1;k<P3.length;k++){const p=P3[k],q=P3[k-1],e=p.i+S.n;if(e>=B.length||!(p.v>=q.v))continue;const h=al.H1[e],m=al.M30[e],f=al.M15[e];if(!(h<th&&m<th&&f<th))continue;out.push({k:"m3",t:T(e),price:B[e].c,txt:"CMO M3 "+p.v.toFixed(0)+" (trước "+q.v.toFixed(0)+")"});}
     const P15=r.pv.M15||[];for(let k=1;k<P15.length;k++){const p=P15[k],q=P15[k-1],e=p.i+5;if(e>=B.length||!(p.v>=q.v))continue;const h=al.H1[e],m=al.M30[e];if(!(h<th&&m<th))continue;out.push({k:"m15",t:T(e),price:B[e].c,txt:"CMO M15 "+p.v.toFixed(0)+" (trước "+q.v.toFixed(0)+")"});}
-    return{out,last:B[B.length-1].t+18e4};});
+    return{out,last:B[B.length-1].t+18e4,px:B[B.length-1].c};});
   let st={};try{const raw=fs.readFileSync('last.txt','utf8').trim();st=raw.startsWith('{')?JSON.parse(raw):{m1:+raw||0};}catch(e){}
   const now=Date.now(),fresh=res.out.filter(s=>s.t>(st[s.k]||0)&&s.t>now-WINDOW_MIN*6e4&&s.t<=now+6e4).sort((x,y)=>x.t-y.t);
   console.log(`Nến M3 mới nhất đóng lúc ${new Date(res.last).toISOString()}; tổng ${res.out.length} điểm; mới cần báo: ${fresh.length}`);
-  if(!fresh.length){await b.close();return;}
-  // ảnh biểu đồ
-  let png=null;try{await p.evaluate(()=>{paused=true;S.cnt=140;S.pos=-(S.padR||10);fit();draw();document.getElementById('tip').style.display='none';});png=await p.locator('#cvw').screenshot();if(process.env.SAVE_PNG)fs.writeFileSync(process.env.SAVE_PNG,png);}catch(e){console.error("không chụp được ảnh",e.message);}
+  // ảnh biểu đồ (chụp MỖI lượt, để trang xem trên điện thoại luôn có ảnh mới)
+  const hh=t=>new Date(t+7*36e5).toISOString().slice(11,16);
+  const recent=[...res.out].sort((x,y)=>x.t-y.t).slice(-3).map(s=>VN[s.k]+" "+hh(s.t)).join(" ; ");
+  const bar="NEAR "+res.px+" · nến M3 đóng "+hh(res.last)+" · cập nhật "+hh(now)+" (giờ VN) · gần nhất: "+(recent||"chưa có")+" · chỉ là nhắc nhở";
+  let png=null;try{await p.evaluate(txt=>{paused=true;S.cnt=140;S.pos=-(S.padR||10);fit();draw();document.getElementById('tip').style.display='none';const w=document.getElementById('cvw');let d=document.getElementById('snapbar');if(!d){d=document.createElement('div');d.id='snapbar';d.style.cssText='font:600 15px sans-serif;padding:8px 10px;background:#fff;color:#111;border-bottom:1px solid #ccc';w.parentNode.insertBefore(d,w);}d.textContent=txt;},bar);
+    const a=await p.locator('#snapbar').boundingBox(),c=await p.locator('#cvw').boundingBox();
+    png=await p.screenshot({fullPage:true,clip:{x:Math.min(a.x,c.x),y:a.y,width:Math.max(a.width,c.width),height:c.y+c.height-a.y}});
+    const dir=process.env.SNAP_DIR||'snap_out';fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'snap.png'),png);}catch(e){console.error("không chụp được ảnh",e.message);}
   await b.close();
-  const kinds=[...new Set(fresh.map(s=>s.k))],hh=t=>new Date(t+7*36e5).toISOString().slice(11,16);
+  if(!fresh.length)return;
+  const kinds=[...new Set(fresh.map(s=>s.k))];
   const title="NEAR: "+kinds.map(k=>VN[k]).join(" + "),last=fresh[fresh.length-1];
   const msg="NEAR "+last.price.toFixed(4)+" · "+fresh.slice(-6).map(s=>VN[s.k]+" "+hh(s.t)+" ("+s.txt+")").join(" ; ")+(fresh.length>6?" ; … và "+(fresh.length-6)+" điểm cũ hơn":"")+" · giờ VN."+(Date.now()-last.t>10*6e4?" (báo trễ "+Math.round((Date.now()-last.t)/6e4)+" phút do GitHub chạy chậm)":"")+" Chỉ là nhắc nhở.";
   const pri=kinds.includes("sig")?"5":"4";
