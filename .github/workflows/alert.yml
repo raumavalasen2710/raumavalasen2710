@@ -31,3 +31,13 @@ jobs:
               sleep 4
             done
           fi
+      - name: Dua anh bieu do len nhanh snap
+        if: always()
+        run: |
+          if [ -f snap_out/snap.png ]; then
+            cd snap_out
+            git init -q -b snap
+            git config user.name "bot"; git config user.email "bot@users.noreply.github.com"
+            git add snap.png && git commit -q -m "anh moi"
+            git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" snap
+          fi
