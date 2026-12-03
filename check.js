@@ -18,7 +18,9 @@ const enc=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+Buffer.from(s,"utf8").toStr
     const P15=r.pv.M15||[];for(let k=1;k<P15.length;k++){const p=P15[k],q=P15[k-1],e=p.i+5;if(e>=B.length||!(p.v>=q.v))continue;const h=al.H1[e],m=al.M30[e];if(!(h<th&&m<th))continue;out.push({k:"m15",t:T(e),price:B[e].c,txt:"CMO M15 "+p.v.toFixed(0)+" (trước "+q.v.toFixed(0)+")"});}
     return{out,last:B[B.length-1].t+18e4,px:B[B.length-1].c};});
   let st={};try{const raw=fs.readFileSync('last.txt','utf8').trim();st=raw.startsWith('{')?JSON.parse(raw):{m1:+raw||0};}catch(e){}
-  const now=Date.now(),fresh=res.out.filter(s=>s.t>(st[s.k]||0)&&s.t>now-WINDOW_MIN*6e4&&s.t<=now+6e4).sort((x,y)=>x.t-y.t);
+  const now=Date.now(),ID=s=>s.k+"_"+s.t;
+  if(!st.seen){st.seen={};for(const s of res.out)if(s.t<=(st[s.k]||0))st.seen[ID(s)]=s.t;} // chuyển từ cách nhớ cũ (mốc thời gian) sang nhớ từng tín hiệu
+  const fresh=res.out.filter(s=>!st.seen[ID(s)]&&s.t>now-WINDOW_MIN*6e4&&s.t<=now+6e4).sort((x,y)=>x.t-y.t);
   console.log(`Nến M3 mới nhất đóng lúc ${new Date(res.last).toISOString()}; tổng ${res.out.length} điểm; mới cần báo: ${fresh.length}`);
   // ảnh biểu đồ (chụp MỖI lượt, để trang xem trên điện thoại luôn có ảnh mới)
   const hh=t=>new Date(t+7*36e5).toISOString().slice(11,16);
@@ -39,6 +41,7 @@ const enc=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+Buffer.from(s,"utf8").toStr
     if(png){r=await fetch(url,{method:'PUT',body:png,headers:{Filename:'bieu-do.png',Title:enc(title),Message:enc(msg),Priority:pri,Tags:'chart_with_upwards_trend'}});console.log('ntfy anh',r.status);}
     if(!png||!r.ok){r=await fetch(url,{method:'POST',body:msg,headers:{Title:enc(title),Priority:pri}});console.log('ntfy chu',r.status);}
     if(!r.ok)process.exit(3);}
-  for(const s of fresh)st[s.k]=Math.max(st[s.k]||0,s.t);
+  for(const s of fresh){st[s.k]=Math.max(st[s.k]||0,s.t);st.seen[ID(s)]=s.t;}
+  for(const id in st.seen)if(st.seen[id]<now-2*864e5)delete st.seen[id];
   fs.writeFileSync('last.txt',JSON.stringify(st));
 })();
