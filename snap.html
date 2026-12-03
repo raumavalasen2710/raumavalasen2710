@@ -1,0 +1,14 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biểu đồ NEAR (ảnh)</title>
+<style>body{margin:0;font-family:-apple-system,sans-serif;background:#f5f6f8;color:#111}
+header{padding:10px 12px;font-size:14px;color:#555}img{width:100%;display:block;background:#fff}
+#e{padding:12px;color:#b00;display:none}button{font-size:16px;padding:8px 14px;margin:0 12px 10px}</style></head><body>
+<header>Ảnh biểu đồ do GitHub chụp, tự làm mới mỗi 60 giây. Ảnh cập nhật khoảng 2–4 phút một lần. Chỉ là nhắc nhở, không phải lời khuyên đầu tư.</header>
+<button onclick="L()">Làm mới ngay</button>
+<img id="i" alt="biểu đồ" onerror="document.getElementById('e').style.display='block'" onload="document.getElementById('e').style.display='none'">
+<div id="e">Chưa tải được ảnh. Có thể nhánh "snap" chưa được tạo (cần chờ GitHub chạy xong 1 lượt) — thử lại sau 2–3 phút.</div>
+<script>
+var U="https://raw.githubusercontent.com/raumavalasen2710/raumavalasen2710/snap/snap.png";
+function L(){document.getElementById('i').src=U+"?t="+Date.now()}
+L();setInterval(L,60000);
+</script></body></html>
