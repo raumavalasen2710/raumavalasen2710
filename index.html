@@ -1,21 +1,30 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CMO 4 khung · V3.23</title>
+<title>CMO 4 khung · V3.78</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1a1d23;--mu:#6b7280;--bd:#dfe3e8;--ac:#2563eb;--up:#16a34a;--dn:#dc2626;--sf:#f1f3f6}
 @media(prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--tx:#e6e8eb;--mu:#9aa3af;--bd:#2d333c;--ac:#60a5fa;--up:#4ade80;--dn:#f87171;--sf:#232830}}
 *{box-sizing:border-box}body{margin:0;padding:12px;background:var(--bg);color:var(--tx);font:14px/1.45 Arial,sans-serif}
-.w{max-width:1560px;margin:auto}h2{font-size:15px;margin:0 0 8px}
+.w{max-width:none;margin:auto}h2{font-size:15px;margin:0 0 8px}
 .top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
 .top h1{font-size:18px;margin:0}.ver{display:inline-block;background:var(--ac);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:bold;margin-left:6px;vertical-align:middle}
 .sp{flex:1}
+.side .top{gap:6px 8px;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--bd)}.side .top h1{font-size:15px;flex:1 0 100%;line-height:1.3}.side .top .sp{display:none}.side .top .note{flex:1 0 100%;font-size:11px}.side .top input#custom{width:90px}.side .top select{max-width:150px}
+
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:0 0 12px;overflow-x:auto}
-.main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start}
-.side{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;margin:0}
+.slr{display:flex;gap:6px;align-items:center;margin:5px 0}.slr input[type=number]{width:64px}.slr .slc{display:flex;gap:4px;align-items:center;justify-content:flex-start;flex:0 0 66px;margin:0}
+.main{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.side{margin:0}.side.pin{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
 .side h3{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mu);margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--bd)}
+#setcard h3{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mu);margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--bd)}
 .side h3:first-child{margin-top:0;padding-top:0;border-top:0}
-.side label{justify-content:space-between;margin:5px 0}.side label>span{flex:1}
-.side select{max-width:165px}.side input[type=number]{width:70px}
+#setcard h3:first-child{margin-top:0;padding-top:0;border-top:0}
+.side label{justify-content:space-between;margin:5px 0}
+#setcard label{justify-content:space-between;margin:5px 0}.side label>span{flex:1}
+#setcard label>span{flex:1}
+.side select{max-width:165px}
+#setcard select{max-width:165px}.side input[type=number]{width:70px}
+#setcard input[type=number]{width:70px}
 .hint{display:block;color:var(--mu);font-size:11px;margin:-2px 0 4px}
 .bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}label{font-size:13px;display:flex;gap:6px;align-items:center}
 input[type=number]{width:64px}select,input{padding:4px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
@@ -29,57 +38,106 @@ button.g{background:var(--sf);color:var(--tx);border:1px solid var(--bd)}
 details{margin:6px 0}summary{cursor:pointer;color:var(--mu);font-size:12px}
 details p,details li{font-size:12px;color:var(--mu);margin:4px 0}
 .kpi span{background:var(--sf);border-radius:6px;padding:2px 8px;font-size:13px}
-@media(max-width:980px){.main{grid-template-columns:1fr}.side{position:static;max-height:none}}
+@media(max-width:980px){.main{grid-template-columns:1fr}.side.pin{position:static;max-height:none}}
 .hid{display:none!important}
+.crow{display:flex;align-items:center;gap:8px;margin:8px 0}.crow .clb{width:38px;flex:none}.crow select,.crow input{flex:1;min-width:0;box-sizing:border-box;height:32px}.crow button{flex:none;height:32px;padding:0 14px}
+#rail{display:flex;flex-direction:column;gap:8px;position:sticky;top:8px}#rail button{width:100%;height:38px;padding:0;font-size:18px;line-height:1}#rail button.on{outline:2px solid var(--ac);background:var(--sf)}.side{max-width:none!important;margin-top:12px!important;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-start}
+.side .top{flex:0 0 330px;max-width:100%;margin:0;padding-bottom:0;border-bottom:0}
+#indw{flex:1 1 380px;min-width:0}
+#indw h3{margin-top:0;padding-top:0;border-top:0}
+#indw .ig{display:flex;flex-wrap:wrap;gap:4px 32px}
+#indw .ig label{flex:0 0 auto;margin:5px 0;gap:10px}
+#indw .ig label>span{flex:none}
+@media(max-width:980px){#rail{flex-direction:row;flex-wrap:wrap;position:static}#rail button{flex:0 0 40px}}
 </style></head><body><div class="w">
-<div class="top"><h1>Mua khi CMO cùng có đáy ở 4 khung <span class="ver" id="ver">V3.23</span></h1>
-<label>Coin <select id="coin"></select></label>
-<label><input id="custom" style="width:80px" placeholder="VD: DOGE"><button class="g" id="addc">Thêm</button></label>
-<span class="sp"></span><span class="note" id="msg"></span><span class="note" id="cd"></span><button class="g" id="pause">Tạm dừng</button></div>
 <div class="main">
-<aside class="card side">
-<h3>1 · Điều kiện vào lệnh (thang 30 mức)</h3>
-<label><span>Chỉ mua khi mức lọc ≥</span><select id="lvl"></select></label>
+<div id="rail"><button class="g" id="rul" type="button" title="Thước đo %: đang tắt" aria-label="Thước">📏</button><button class="g" id="more" type="button" title="Tải thêm lịch sử" aria-label="Tải thêm lịch sử">📥</button><button class="g" id="goS" type="button" title="Về đầu biểu đồ" aria-label="Về đầu biểu đồ">⏮</button><button class="g" id="goE" type="button" title="Về cuối biểu đồ" aria-label="Về cuối biểu đồ">⏭</button><button class="g" id="smBtn" type="button" title="CMO làm mượt: đang bật" aria-label="CMO làm mượt">〰️</button><button class="g" id="pen" type="button" title="Đường thẳng: đang tắt" aria-label="Bút vẽ">✏️</button><button class="g" id="penClr" type="button" title="Xóa hết đường đã vẽ" aria-label="Xóa nét vẽ">🗑</button></div>
+<section>
+
+<div class="card"><div id="cvw" style="position:relative"><canvas id="cv"></canvas><canvas id="cx"></canvas></div>
+<details><summary>Cách đọc biểu đồ</summary><p>Lăn chuột để phóng to/thu nhỏ, giữ chuột trái kéo để xem quá khứ, nhấp đúp để đặt lại. Mỗi bảng CMO là một khung (H1, M30, M15, M3) căn theo trục M3: chấm xanh = đáy CMO, nền xanh = đáy còn hiệu lực, đường vàng đứt = mức CMO đáy phải thấp hơn. Mũi tên xanh = tín hiệu; nhãn V = mua, R = bán; vùng nền xanh/đỏ = đang giữ lệnh lãi/lỗ.</p></details></div>
+<aside class="card side" id="side">
+<div class="top"><h1>Mua khi CMO cùng có đáy ở 4 khung <span class="ver" id="ver">V3.78</span></h1>
+<div class="crow"><span class="clb">Coin</span><select autocomplete="off" id="coin"></select></div>
+<div class="crow"><input autocomplete="off" id="custom" placeholder="Thêm coin khác, VD: DOGE"><button class="g" id="addc">Thêm</button></div>
+<span class="sp"></span><span class="note" id="msg" style="display:none"></span><span class="note" id="cd"></span><button class="g" id="pause" style="display:none">Tạm dừng</button></div>
+<div id="indw"><h3>Chỉ báo</h3><div class="ig">
+<label><span>CMO</span><input autocomplete="off" type="checkbox" id="vcmo"></label>
+<label><span>CMO H6</span><input autocomplete="off" type="checkbox" id="vh6"></label>
+<label><span>CMO H4</span><input autocomplete="off" type="checkbox" id="vh4"></label>
+<label><span>CMO H2</span><input autocomplete="off" type="checkbox" id="vbig"></label>
+<label><span>Stoch RSI</span><input autocomplete="off" type="checkbox" id="vsr"></label>
+<label><span>MACD</span><input autocomplete="off" type="checkbox" id="vmacd"></label>
+<label style="display:none"><span>Boll</span><input autocomplete="off" type="checkbox" id="vbb"></label>
+<label style="display:none"><span>Bảng thông tin</span><input autocomplete="off" type="checkbox" id="vtip"></label>
+<label style="display:none"><span>Nến đang chạy</span><input autocomplete="off" type="checkbox" id="vlive"></label>
+</div></div>
+<label style="display:none"><span>Hiện đường CMO làm mượt</span><input autocomplete="off" type="checkbox" id="smOn"></label>
+<h3 style="display:none">Cột trái</h3>
+<label style="display:none"><span>Ghim cột trái đứng yên khi cuộn trang (tắt = cột trái trôi cùng biểu đồ)</span><input autocomplete="off" type="checkbox" id="pin"></label>
+</aside>
+<div class="card" id="setcard"><h3 style="margin-top:0">Cài đặt</h3><div style="column-width:330px;column-gap:24px">
+<h3>1 · Điều kiện vào lệnh</h3>
+<span class="hint" style="display:none">Vào khi CMO cả 4 khung (H1, M30, M15, M3) cùng có đáy còn hiệu lực, và chỉ vào lệnh <b>trong chu kỳ CMO H2</b> (xem mục 2).</span>
+<label><span>Chỉ mua khi mức lọc ≥</span><select autocomplete="off" id="lvl"></select></label>
 <span class="hint hid">Mức 1 = không lọc (dễ nhất) … mức 30 = chặt nhất. Mỗi tín hiệu được gán mức cao nhất mà nó đạt; mũi tên trên biểu đồ ghi số mức + màu (xanh dương = dễ → đỏ = chặt). Mũi tên mờ = chưa đạt mức bạn chọn.</span>
 <div id="leg" class="hid" style="height:10px;border-radius:5px;margin:6px 0 2px"></div>
 <div class="hint hid" style="display:flex;justify-content:space-between"><span>1 dễ</span><span>15</span><span>30 chặt</span></div>
 <details><summary>Bảng 30 mức lọc</summary><table id="lvt" style="font-size:11px"></table></details>
 <h3>2 · Thoát lệnh</h3>
-<label><span>Cách thoát</span><select id="xm"><option value="m30">CMO M30 vượt ngưỡng</option><option value="hold">Giữ cố định</option></select></label>
-<label><span>Ngưỡng: CMO M30 &gt;</span><input type="number" id="xt" min="-100" max="100"></label>
-<label><span>Tối đa giữ (nến M3, 0 = không giới hạn)</span><input type="number" id="xc" min="0" max="5000"></label>
-<label><span>Giữ cố định (nến M3)</span><input type="number" id="hold" min="1" max="1000"></label>
-<label><span>Cắt lỗ (%)</span><input type="number" id="sl" min="0" max="90" step="0.5"></label>
+<label><span>Cắt lỗ (%)</span><input autocomplete="off" type="number" id="sl" min="0" max="90" step="0.5"></label>
+<label><span>Tới điểm kết thúc theo H2: nếu CMO H4 mượt đang tăng thì kéo dài chu kỳ, kết thúc theo H4 (đang giảm thì kết thúc luôn)</span><input autocomplete="off" type="checkbox" id="h4e"></label>
 <span class="hint hid">0 = không cắt; xét theo giá đóng cửa nến M3</span>
 <details><summary>Cách đọc / quy ước</summary>
 <p><b>Tín hiệu:</b> đáy CMO của một khung = nến có CMO thấp hơn các nến hai bên và không cao hơn 0 (CMO đáy phải ≤ 0, cố định). Khi cả H1, M30, M15, M3 cùng có đáy còn hiệu lực thì có tín hiệu.</p><p><b>Mặc định cố định (không còn ô chỉnh):</b> CMO kỳ 14; CMO đáy phải ≤ 0; đáy được xác nhận sau 1 nến đóng; đáy còn hiệu lực thêm 1 nến ở mỗi khung.</p><p><b>Giá mua:</b> giá đóng cửa của nến M3 có tín hiệu (không còn ô chọn).</p>
 <p>Các bộ lọc ở mục 2 kiểm tra ở nến mua: không đạt thì bỏ tín hiệu (tín hiệu sau vẫn có thể vào). EMA50 ngày tính trên nến ngày UTC đã đóng.</p>
 <p>Phí 0,2% cả vòng; mỗi lúc chỉ giữ một lệnh; chỉ dùng nến đã đóng; cần mở file trực tiếp trên máy để tải dữ liệu OKX. Lần tải đầu hơi lâu (H1 800 nến, ngày 300 nến).</p></details>
 <div style="display:none" aria-hidden="true">
-<label><span><i style="display:inline-block;width:10px;height:10px;background:linear-gradient(90deg,#991b1b 50%,#166534 50%);border-radius:2px;margin-right:4px"></i>CMO</span><input type="checkbox" id="cyC"></label>
-<label><span><i style="display:inline-block;width:10px;height:10px;background:linear-gradient(90deg,#ef4444 50%,#22c55e 50%);border-radius:2px;margin-right:4px"></i>Stoch RSI</span><input type="checkbox" id="cyS"></label>
-<label><span><i style="display:inline-block;width:10px;height:10px;background:linear-gradient(90deg,#fb7185 50%,#0ea5e9 50%);border-radius:2px;margin-right:4px"></i>MACD (histogram)</span><input type="checkbox" id="cyM"></label>
-<label><span>Cảnh báo nguy cơ giảm 👎 (trên nến, khi chỉ báo vừa tạo đỉnh)</span><input type="checkbox" id="cyDn"></label>
-<label><span>Cảnh báo nguy cơ tăng 👍 (dưới nến, khi chỉ báo vừa tạo đáy)</span><input type="checkbox" id="cyUp"></label>
-<label><span>CMO: đảo chiều ≥ (điểm)</span><input type="number" id="cyR" min="5" max="60"></label>
-<label><span>Stoch RSI: đảo chiều ≥ (điểm)</span><input type="number" id="cyRs" min="5" max="80"></label>
-<label><span>MACD: đảo chiều ≥ (× độ lệch chuẩn)</span><input type="number" id="cyRm" min="0.2" max="4" step="0.1"></label>
-<label><span>Số chu kỳ so sánh</span><input type="number" id="cyk" min="2" max="5"></label>
+<span class="hint"><b>Chu kỳ CMO H2:</b> bắt đầu ở <b>đáy CMO H2 mượt</b> (đường mượt vừa chuyển sang xanh khi còn dưới ngưỡng); kết thúc khi CMO H2 mượt lên từ mức dưới đây trở lên và hết màu xanh. Mua bán chỉ nằm trong một chu kỳ, hết chu kỳ thì bán.<br><b>Cách bán:</b> nếu lúc vào CMO H2 mượt đang <b>giảm</b> (thấp hơn N nến trước) thì bán khi nền xanh CMO khung lớn (H1/H2) kết thúc, không có thì khi nền xanh M30 kết thúc. Nếu đang <b>tăng</b> thì bán khi có cảnh báo giảm ở khung bất kỳ.</span>
+<label><span>Chu kỳ bắt đầu ở đáy CMO H2 mượt: đường mượt vừa chuyển sang xanh khi đang dưới</span><input autocomplete="off" type="number" id="hS" min="-100" max="100"></label>
+<label><span>Giai đoạn: so CMO H2 mượt hiện tại với bao nhiêu nến M3 trước</span><input autocomplete="off" type="number" id="hW" min="10" max="2000"></label>
+<label><span>"Đang giảm" nếu chênh lệch nhỏ hơn</span><input autocomplete="off" type="number" id="hD" step="0.5" min="-100" max="100"></label>
+<label><span>Chu kỳ kết thúc khi CMO H2 mượt lên từ</span><input autocomplete="off" type="number" id="hZ1" min="-100" max="100"></label>
+<div class="bar" style="margin-bottom:4px"><span class="note">Cảnh báo giảm tính khi:</span><label><input autocomplete="off" type="checkbox" id="xa1"> ▽ tín hiệu ra</label><label><input autocomplete="off" type="checkbox" id="xa2"> ◇ M15</label><label><input autocomplete="off" type="checkbox" id="xa3"> □ M3</label><label><input autocomplete="off" type="checkbox" id="xa4"> ☆ M1</label></div>
+<label><span>đến</span><input autocomplete="off" type="number" id="hZ2" min="-100" max="100"></label>
+<label><span>Điểm bắt đầu chu kỳ</span><select autocomplete="off" id="hM"><option value="bot">Đáy CMO H2 mượt: vừa chuyển từ không xanh sang xanh, và CMO H2 mượt dưới ngưỡng</option><option value="raw">CMO H2 dưới ngưỡng và CMO H2 mượt đang xanh</option></select></label>
+<label><span>Điều kiện vào</span><select autocomplete="off" id="st"><option value="new">Mới: CMO H2 mượt không đỏ + nền M15, M30 xanh</option><option value="old">Cũ: cả 4 khung cùng có đáy</option></select></label>
+<label><span>Cách thoát</span><select autocomplete="off" id="xm"><option value="alert">Cảnh báo ra ở khung bất kỳ (▽ ◇ □ ☆)</option><option value="phase">Theo giai đoạn CMO H2: đang giảm → thoát theo nền xanh; đang tăng → thoát theo cảnh báo giảm</option><option value="bigbg">Nền xanh khung lớn hơn M30 (H1/H2) hết; không có thì nền M30 hết</option><option value="m30bg">Nền CMO M30 hết xanh</option><option value="m30">CMO M30 vượt ngưỡng</option><option value="hold">Giữ cố định</option></select></label>
+<div class="bar" style="margin-bottom:4px"><span class="note">Không mua khi CMO đang cao (lớn hơn ngưỡng) ở khung:</span><label><input autocomplete="off" type="checkbox" id="hgH2"> H2</label><label><input autocomplete="off" type="checkbox" id="hgH1"> H1</label><label><input autocomplete="off" type="checkbox" id="hgM30"> M30</label><label><input autocomplete="off" type="checkbox" id="hgM15"> M15</label><label><input autocomplete="off" type="checkbox" id="hgM3"> M3</label></div>
+<label><span>Giới hạn lệnh trong chu kỳ CMO H2 mượt</span><input autocomplete="off" type="checkbox" id="hc"></label>
+<label><span>Cho phép mở lại chu kỳ bất cứ khi nào CMO H2 mượt đang dưới 0 và không đỏ (tắt = chỉ mở khi vừa cắt xuống dưới 0)</span><input autocomplete="off" type="checkbox" id="hR"></label>
+<label><span>Cách kết thúc chu kỳ</span><select autocomplete="off" id="hE"><option value="zone">CMO H2 mượt lên vùng [từ–đến] và hết màu xanh</option><option value="slope">Độ dốc nhỏ hơn giá trị</option></select></label>
+<label><span>Chu kỳ H2: kết thúc khi độ dốc nhỏ hơn (CMO/40 nến M3; nên số âm, vd −1)</span><input autocomplete="off" type="number" id="hT" step="0.1" min="-50" max="50"></label>
+<label><span>Ngưỡng: CMO M30 &gt;</span><input autocomplete="off" type="number" id="xt" min="-100" max="100"></label>
+<label><span>Giai đoạn giảm thoát theo</span><select autocomplete="off" id="hX"><option value="bigbg">nền xanh khung lớn (H1/H2), không có thì M30</option><option value="m30bg">nền xanh M30</option></select></label>
+<label><span>Tối đa giữ (nến M3, 0 = không giới hạn)</span><input autocomplete="off" type="number" id="xc" min="0" max="5000"></label>
+<label><span>Giữ cố định (nến M3)</span><input autocomplete="off" type="number" id="hold" min="1" max="1000"></label>
+<label><span>Ngưỡng "cao" riêng cho M15: CMO M15 lớn hơn</span><input autocomplete="off" type="number" id="hgMX" min="-100" max="100"></label>
+<label><span>Ngưỡng "cao" cho các khung còn lại: CMO lớn hơn</span><input autocomplete="off" type="number" id="hgX" min="-100" max="100"></label>
+<label><span><i style="display:inline-block;width:10px;height:10px;background:linear-gradient(90deg,#991b1b 50%,#166534 50%);border-radius:2px;margin-right:4px"></i>CMO</span><input autocomplete="off" type="checkbox" id="cyC"></label>
+<label><span><i style="display:inline-block;width:10px;height:10px;background:linear-gradient(90deg,#ef4444 50%,#22c55e 50%);border-radius:2px;margin-right:4px"></i>Stoch RSI</span><input autocomplete="off" type="checkbox" id="cyS"></label>
+<label><span><i style="display:inline-block;width:10px;height:10px;background:linear-gradient(90deg,#fb7185 50%,#0ea5e9 50%);border-radius:2px;margin-right:4px"></i>MACD (histogram)</span><input autocomplete="off" type="checkbox" id="cyM"></label>
+<label><span>Cảnh báo nguy cơ giảm 👎 (trên nến, khi chỉ báo vừa tạo đỉnh)</span><input autocomplete="off" type="checkbox" id="cyDn"></label>
+<label><span>Cảnh báo nguy cơ tăng 👍 (dưới nến, khi chỉ báo vừa tạo đáy)</span><input autocomplete="off" type="checkbox" id="cyUp"></label>
+<label><span>CMO: đảo chiều ≥ (điểm)</span><input autocomplete="off" type="number" id="cyR" min="5" max="60"></label>
+<label><span>Stoch RSI: đảo chiều ≥ (điểm)</span><input autocomplete="off" type="number" id="cyRs" min="5" max="80"></label>
+<label><span>MACD: đảo chiều ≥ (× độ lệch chuẩn)</span><input autocomplete="off" type="number" id="cyRm" min="0.2" max="4" step="0.1"></label>
+<label><span>Số chu kỳ so sánh</span><input autocomplete="off" type="number" id="cyk" min="2" max="5"></label>
 </div>
-<details><summary style="font-size:13px;font-weight:600;cursor:pointer;margin:8px 0">Ký hiệu cảnh báo ▲ ★ ■ ◆ và ▼ ◇ □ ☆ (bấm để mở)</summary>
+<details><summary>Ký hiệu cảnh báo ▲ ★ ■ ◆ và ▽ ◇ □ ☆</summary>
 <h3>3 · Điểm đáy sau cao hơn ở M15, M3, M1 (chỉ để nhìn)</h3>
-<div class="bar" style="margin-bottom:4px"><label><input type="checkbox" id="mk15"> Hiện ◆ tím (M15)</label><label><input type="checkbox" id="mk3"> Hiện ■ cam (M3)</label><label><input type="checkbox" id="mk1"> Hiện ★ hồng (M1)</label></div>
-<label><span>CMO các khung lớn hơn phải thấp hơn (điểm)</span><input type="number" id="mkth" min="-100" max="100"></label>
+<div class="bar" style="margin-bottom:4px"><label><input autocomplete="off" type="checkbox" id="mk15"> Hiện ◆ tím (M15)</label><label><input autocomplete="off" type="checkbox" id="mk3"> Hiện ■ cam (M3)</label><label><input autocomplete="off" type="checkbox" id="mk1"> Hiện ★ hồng (M1)</label></div>
+<label><span>CMO các khung lớn hơn phải thấp hơn (điểm)</span><input autocomplete="off" type="number" id="mkth" min="-100" max="100"></label>
 <h3>4 · Làm ngược lại: tín hiệu ra và cảnh báo giảm (chỉ để nhìn)</h3>
-<div class="bar" style="margin-bottom:4px"><label><input type="checkbox" id="dnOn"> Hiện ▼ tín hiệu ra và ◇ □ ☆ cảnh báo giảm (phía trên nến)</label></div>
+<div class="bar" style="margin-bottom:4px"><label><input autocomplete="off" type="checkbox" id="dnOn"> Hiện ▽ tín hiệu ra và ◇ □ ☆ cảnh báo giảm (phía trên nến)</label></div>
 <details><summary style="font-size:12px;color:var(--mu);cursor:pointer">Chi tiết</summary>
 <span class="hint" id="dkn"></span>
-<span class="hint">Cách làm: lật ngược giá rồi chạy đúng quy luật cũ. ▼ tín hiệu ra = CMO cùng có ĐỈNH ở 4 khung (ngược với ▲). ◇ tím (M15), □ cam (M3), ☆ hồng (M1) = đỉnh CMO sau THẤP hơn đỉnh trước, khi CMO các khung lớn hơn CAO hơn −(mức đặt ở trên); vẽ rỗng, nằm phía trên nến. Ngưỡng đáy/đỉnh và số mức lọc dùng chung với phía mua. Chỉ để nhìn, chưa kiểm chứng là có lợi thế.</span></details>
+<span class="hint">Cách làm: lật ngược giá rồi chạy đúng quy luật cũ. ▽ tín hiệu ra = CMO cùng có ĐỈNH ở 4 khung (ngược với ▲). ◇ tím (M15), □ cam (M3), ☆ hồng (M1) = đỉnh CMO sau THẤP hơn đỉnh trước, khi CMO các khung lớn hơn CAO hơn −(mức đặt ở trên); vẽ rỗng, nằm phía trên nến. Ngưỡng đáy/đỉnh và số mức lọc dùng chung với phía mua. Chỉ để nhìn, chưa kiểm chứng là có lợi thế.</span></details>
 </details>
-<label><span>Hiện đường CMO làm mượt</span><input type="checkbox" id="smOn"></label>
+<details><summary>Tham số Stoch RSI / MACD / Boll</summary><div class="bar" style="margin-top:4px"><span class="note">RSI</span><input autocomplete="off" type="number" id="rsi" min="2" max="60"><span class="note">Stoch</span><input autocomplete="off" type="number" id="stp" min="2" max="60"><span class="note">%K</span><input autocomplete="off" type="number" id="sk" min="1" max="10"><span class="note">%D</span><input autocomplete="off" type="number" id="sd" min="1" max="10"><span class="note">MACD</span><input autocomplete="off" type="number" id="mf" min="2" max="100"><input autocomplete="off" type="number" id="ms" min="3" max="200"><input autocomplete="off" type="number" id="mg" min="2" max="100"><span class="note">Boll kỳ</span><input autocomplete="off" type="number" id="bbn" min="2" max="200"><span class="note">độ lệch</span><input autocomplete="off" type="number" id="bbk" min="0.5" max="5" step="0.1"><span class="note">Chừa trống phải (nến)</span><input autocomplete="off" type="number" id="padR" min="0" max="100"></div></details>
 <details><summary style="font-size:12px;color:var(--mu);cursor:pointer">Thông số làm mượt</summary>
-<label><span>Làm mượt: trung bình (SMA) bao nhiêu nến của chính khung đó</span><input type="number" id="smN" min="2" max="30"></label>
-<label><span>Coi là giảm/tăng khi lệch ≥ (điểm CMO)</span><input type="number" id="smE" min="0" max="20" step="0.1"></label>
+<label><span>Làm mượt: trung bình (SMA) bao nhiêu nến của chính khung đó</span><input autocomplete="off" type="number" id="smN" min="2" max="30"></label>
+<label><span>Coi là giảm/tăng khi lệch ≥ (điểm CMO)</span><input autocomplete="off" type="number" id="smE" min="0" max="20" step="0.1"></label>
 <span class="hint">Đường dày trong từng ô CMO: đỏ = đang giảm, xanh = đang tăng, tím = đi ngang (so với một nến trước của chính khung đó). Cột "CMO làm mượt" ở bảng Hiện tại cho biết hướng và đã kéo dài bao lâu.</span></details>
 <span class="hint hid"><b style="color:#ea580c">■ cam (M3)</b>: nến vừa xác nhận chấm xanh M3 có CMO cao hơn hoặc bằng chấm xanh M3 trước đó, đồng thời CMO M15, M30 và H1 (lúc đó) đều thấp hơn mức đặt. <b style="color:#be185d">★ hồng (M1)</b>: tương tự với chấm xanh M1, và CMO M3, M15, M30, H1 đều thấp hơn mức đặt. Ba ký hiệu nằm dưới nến, xếp từ trên xuống: ◆ M15, ■ M3, ★ M1.</span>
 <span class="hint hid"><b style="color:#7c3aed">◆ tím</b> nằm dưới nến vừa xác nhận chấm xanh M15 có CMO cao hơn hoặc bằng chấm xanh M15 trước đó, đồng thời CMO H1 và CMO M30 (lúc đó) đều thấp hơn mức đặt (mặc định 0). <span id="mkn"></span></span>
@@ -97,7 +155,50 @@ details p,details li{font-size:12px;color:var(--mu);margin:4px 0}
 <p>Nền: ≥ 0,5% trong 1 giờ xảy ra 51,7% mọi phút. Dấu hiệu của MACD là có thật nhưng nhỏ: xác suất giảm tăng khoảng 3–6 điểm %, trong khi lợi suất trung bình sau cảnh báo gần bằng nền (−0,012% so với +0,002% sau 60 phút), nên chưa đủ để giao dịch. Các kết quả trên đo với ngưỡng cũ (CMO 25, Stoch RSI 35). Mặc định hiện tại bật cả CMO, Stoch RSI và MACD với ngưỡng đảo chiều 22 / 22 / 1 và 3 chu kỳ so sánh.</p>
 <p><b>Cảnh báo tăng 👍 (V3.3):</b> kiểm tra bằng cách đối xứng: giá có tăng ≥ 0,5% trong 1 giờ không, so với mọi lần chỉ báo vừa tạo đáy ở cùng khung. Dữ liệu: 7 coin, khung M1, M3, M15, M30, H1 (300 ngày nến 3 phút, 100 ngày nến 1 phút). Với ngưỡng mặc định 22 / 22 / 1, gộp các khung: CMO 31,3% so với 32,0% đối chứng (3.232 cảnh báo); Stoch RSI 32,0% so với 32,3% (5.109); MACD 40,0% so với 38,8% (2.572). Chỉ 1 trong 15 tổ hợp chỉ báo × khung có chênh lệch đáng kể (MACD M3: 39,5% so với 36,3%), mức có thể xảy ra do ngẫu nhiên. Vì vậy 👍 chỉ là thông tin tham khảo, chưa có lợi thế đo được.</p></details>
 <details><summary>Lịch sử phiên bản</summary><ul style="padding-left:16px;margin:4px 0">
-<li><b>V3.23</b> đánh số lại các mục: 3 (đáy sau cao hơn) và 4 (làm ngược lại).</li> <li><b>V3.22</b> ▼ tín hiệu ra vẽ rỗng; gom mục 4/4b vào một ô gập, chỉ còn ô "Hiện đường CMO làm mượt" ở ngoài.</li> <li><b>V3.21</b> bỏ mục "Quy luật chu kỳ chỉ báo" (ẩn hẳn, tắt 👎👍 và các đường chu kỳ); gập gọn phần chi tiết ở mục 4b và thông số làm mượt ở mục 5.</li> <li><b>V3.20</b> làm ngược lại phía bán: ▼ tín hiệu ra (CMO cùng có đỉnh ở 4 khung) và cảnh báo giảm ◇ M15, □ M3, ☆ M1 (đỉnh sau thấp hơn đỉnh trước), vẽ rỗng phía trên nến; có ô bật/tắt (mục 4b). Chỉ để nhìn.</li> <li><b>V3.18</b> hiện nến M3 đang chạy (làm mới vài giây một lần, có đếm ngược giờ đóng nến); khi nến đóng thì làm mới ngay cả các khung. Nến đang chạy chỉ để nhìn: tín hiệu và CMO vẫn tính trên nến đã đóng. Tắt ở ô "Nến đang chạy".</li><li><b>V3.17</b> thêm 📏 thước đo % chênh lệch giá (nút "Thước", bấm 2 điểm trên biểu đồ); ẩn bảng thông tin khi rê chuột (muốn xem lại thì tick "Bảng thông tin" ở mục Chỉ báo).</li><li><b>V3.16</b> bỏ đường CMO gốc (zích zắc) ở mọi khung khi đang bật "Hiện đường CMO làm mượt"; chỉ còn đường làm mượt (đỏ/xanh/tím) và các chấm xanh đáy. Tắt đường làm mượt (mục 5) thì đường CMO gốc hiện lại.</li>
+<li><b>V3.78</b> khung bên trái dưới biểu đồ trải hết chiều ngang như khung Cài đặt: tiêu đề + Coin ở bên trái, các ô Chỉ báo (CMO, H6, H4, H2, Stoch RSI, MACD) xếp thành hàng ngang; ẩn 3 mục Boll, Bảng thông tin, Nến đang chạy khỏi danh sách (vẫn giữ trạng thái mặc định: Boll bật, Bảng thông tin tắt, Nến đang chạy bật).</li>
+<li><b>V3.77</b> nút 〰️ "CMO làm mượt" chuyển lên thanh công cụ trái (sáng viền khi bật); ô tích H4 ở mục 2 luôn không tích khi mở file (trình duyệt không còn tự khôi phục trạng thái tích cũ).</li>
+<li><b>V3.76</b> công cụ vẽ đổi thành đường cong mượt đi qua các điểm bạn bấm (như ảnh mẫu): bấm lần lượt các điểm, nhấp đúp hoặc Enter để kết thúc. Vẫn 1 màu, 1 cỡ.</li>
+<li><b>V3.75</b> công cụ vẽ đổi từ nét tự do sang đường thẳng: giữ chuột ở điểm đầu, kéo tới điểm cuối rồi thả; vẫn 1 màu, 1 cỡ. 🗑 xóa hết đường.</li>
+<li><b>V3.74</b> thêm công cụ vẽ đơn giản ở cột trái: ✏️ bút (1 màu xanh, nét cong, 1 cỡ), 🗑 xóa hết nét vẽ. Nét vẽ gắn theo giờ và giá nên đi theo khi kéo/phóng to; chỉ vẽ trong khung giá; mất khi tải lại trang hoặc đổi coin.</li>
+<li><b>V3.73</b> ô "Tới điểm kết thúc theo H2: nếu CMO H4 mượt đang tăng…" mặc định không tích khi mở file (kết thúc chu kỳ theo H2 như V3.63).</li>
+<li><b>V3.72</b> dải màu tím của chu kỳ đang mở dừng ở nến mới nhất, không tô vào vùng trống bên phải.</li>
+<li><b>V3.71</b> sửa V3.70: phần vẽ biểu đồ vẫn chặn ở 10 nến trống nên không kéo nến mới nhất về giữa được; nay đã vẽ đủ khoảng trống bên phải.</li>
+<li><b>V3.70</b> kéo biểu đồ sang trái được xa hơn để đưa nến mới nhất (nến đang chạy) về gần giữa biểu đồ (chừa trống bên phải tới 60% số nến đang hiển thị). Nút ⏭ vẫn về vị trí mặc định.</li>
+<li><b>V3.69</b> cột nút bên trái chỉ còn biểu tượng (📏 📥 ⏮ ⏭), rộng 40px; rê chuột để xem tên; nút Thước sáng viền khi đang bật.</li>
+<li><b>V3.68</b> bố cục mới: 4 nút (Thước, Tải thêm lịch sử, Về đầu, Về cuối) xếp thành 1 cột bên trái; khung tiêu đề + Chỉ báo chuyển xuống dưới biểu đồ; biểu đồ rộng hết chiều ngang trang.</li>
+<li><b>V3.67</b> thêm hai nút "Về đầu biểu đồ" và "Về cuối biểu đồ" (dưới nút Thước / Tải thêm lịch sử).</li>
+<li><b>V3.66</b> sửa: bấm "Tải thêm lịch sử" cũng tải thêm nến H4 và H6 để CMO H4, H6 không bị trống ở đoạn cũ.</li>
+<li><b>V3.65</b> sửa lại cách dùng CMO H4: vẫn xác định điểm kết thúc chu kỳ theo CMO H2 như V3.63, rồi tại điểm đó mới xét CMO H4 mượt (so với 120 nến M3 trước): đang giảm → kết thúc luôn; đang tăng → chu kỳ kéo dài, kết thúc khi CMO H4 mượt lên từ ngưỡng và hết xanh (hoặc khi H4 chuyển sang giảm).</li>
+<li><b>V3.64</b> kết thúc chu kỳ theo giai đoạn CMO H4 mượt (so với 120 nến M3 trước, cùng cách tính với H2): H4 đang tăng → chu kỳ kết thúc khi CMO H4 mượt lên từ ngưỡng và hết xanh; H4 đang giảm → kết thúc theo CMO H2 như cũ. Có ô tắt/bật ở mục 2. Sửa lỗi: thiếu dữ liệu H4/H6 thì không làm hỏng các khung còn lại.</li>
+<li><b>V3.63</b> đổi thứ tự khung CMO lớn: H6 trên cùng, rồi H4, rồi H2 (H4 nằm trên H2, H6 nằm trên H4), cả trên biểu đồ lẫn trong danh sách ô tích mục "Chỉ báo". Không đổi cách tính.</li>
+<li><b>V3.62</b> tách riêng ô tích CMO H2, H6, H4; thứ tự trên biểu đồ: H2, H6, H4 (H4 nằm dưới cùng trong nhóm).</li>
+<li><b>V3.61</b> thêm chỉ báo CMO H4 và H6 (hiển thị như các khung khác, chung ô chọn với CMO H2). Chỉ để xem, không tham gia điều kiện vào/ra lệnh.</li>
+<li><b>V3.60</b> chu kỳ kết thúc khi CMO H2 mượt lên từ 10 (trước là 5).</li>
+<li><b>V3.59</b> sắp xếp lại ô chọn Coin và ô Thêm coin cho thẳng hàng, đều nhau.</li>
+<li><b>V3.58</b> viết hoa chữ T ở "Tham số Stoch RSI / MACD / Boll".</li>
+<li><b>V3.57</b> "tham số Stoch RSI / MACD / Boll" lên trên "Thông số làm mượt", các dòng tiêu đề cùng kiểu; dòng tổng kết lệnh (lệnh đã đóng, thắng, TB, tổng, tín hiệu bị chặn) chuyển vào thẻ Hiệu quả theo mức lọc.</li>
+<li><b>V3.56</b> tên tab trình duyệt tự theo số phiên bản.</li>
+<li><b>V3.55</b> cột trái gọn hơn: ẩn dòng cập nhật, nút Tạm dừng, mục Cột trái; "Hiện đường CMO làm mượt" vào khung Chỉ báo; "Tải thêm lịch sử" cạnh nút Thước.</li>
+<li><b>V3.54</b> ký hiệu ▼ đổi thành ▽ rỗng trong chữ; bỏ chữ "(bấm để mở)" và chữ đậm ở dòng Ký hiệu cảnh báo; ẩn dòng mô tả điều kiện vào lệnh.</li>
+<li><b>V3.53</b> ẩn các ô cài đặt chu kỳ/giai đoạn/cảnh báo; mục Thoát lệnh chỉ còn Cắt lỗ.</li>
+<li><b>V3.52</b> gộp ô vùng kết thúc chu kỳ thành "Chu kỳ kết thúc khi CMO H2 mượt lên từ" (mặc định 5).</li>
+<li><b>V3.51</b> bỏ hẳn giới hạn "CMO H2 mượt chưa tăng quá X điểm từ đáy chu kỳ".</li>
+<li><b>V3.50</b> bỏ ô chọn "Điểm bắt đầu chu kỳ" (chỉ còn đáy CMO H2 mượt).</li>
+<li><b>V3.49</b> thêm "Chỉ mua khi CMO H2 mượt chưa tăng quá X điểm từ đáy chu kỳ".</li>
+<li><b>V3.48</b> chu kỳ H2 có thể bắt đầu ở đáy CMO H2 mượt (vừa chuyển sang xanh khi còn dưới ngưỡng).</li>
+<li><b>V3.47</b> (từ V3.45) chu kỳ H2 bắt đầu khi CMO H2 dưới -20 (tùy chỉnh) và CMO H2 mượt đang xanh.</li>
+<li><b>V3.45</b> gọn giao diện: cố định phương án "điều kiện cũ 4 khung + chu kỳ H2 + thoát theo giai đoạn (120 nến, nền khung lớn / cảnh báo giảm)"; các tùy chọn khác được ẩn.</li>
+<li><b>V3.44</b> thêm cách thoát theo giai đoạn CMO H2: đang giảm (so với N nến trước) thoát theo nền xanh, đang tăng thoát theo cảnh báo giảm.</li>
+<li><b>V3.43</b> ngưỡng "cao" riêng cho CMO M15 (tick M15 để không mua khi CMO M15 lớn hơn ngưỡng).</li>
+<li><b>V3.42</b> chu kỳ H2 kết thúc khi CMO H2 mượt tăng lên vùng 15–100 (tùy chỉnh) và hết màu xanh; vẫn có thể chọn kết thúc theo độ dốc.</li>
+<li><b>V3.41</b> sửa cách thoát nền khung lớn: còn nền xanh H1/H2 (kể cả bật sau lúc vào) thì giữ lệnh, chỉ bán khi nền xanh H1/H2 kết thúc hết; nền M30 chỉ dùng khi không có H1/H2 xanh.</li>
+<li><b>V3.40</b> thêm cách thoát "Nền xanh khung lớn hơn M30 hết; không có thì nền M30 hết".</li>
+<li><b>V3.39</b> thêm tùy chọn mở lại chu kỳ H2 bất cứ khi nào CMO H2 mượt đang dưới 0 và không đỏ.</li>
+<li><b>V3.38</b> thêm cách thoát "Nền CMO M30 hết xanh".</li>
+<li><b>V3.37</b> vẽ chu kỳ H2 thành dải tím trên biểu đồ nến M3 để dễ kiểm tra lệnh mua-bán nằm trong chu kỳ.</li>
+<li><b>V3.36</b> thêm "Không mua khi CMO đang cao" (chọn khung H2/H1/M30/M15/M3 và ngưỡng).</li>
+<li><b>V3.35</b> thêm "Giới hạn lệnh trong chu kỳ CMO H2 mượt" với độ dốc kết thúc chu kỳ tùy chỉnh: chu kỳ bắt đầu khi CMO H2 mượt cắt xuống dưới 0 và không đỏ, kết thúc khi độ dốc nhỏ hơn giá trị bạn nhập; chỉ mua trong chu kỳ, hết chu kỳ thì ra lệnh.</li>
+<li><b>V3.34</b> đổi điều kiện vào: CMO H2 làm mượt không đỏ + nền CMO M15, M30 cùng xanh, vào ở giá đóng cửa nến đỏ M3 kế tiếp; thoát khi có cảnh báo ra ở khung bất kỳ (▽ ◇ □ ☆); thêm bảng hiệu quả theo 30 mức lọc; vẫn giữ cách cũ để chọn lại.</li> <li><b>V3.33</b> bỏ hẳn mục "Tô vùng CMO theo độ dốc" (cả ô nhập lẫn phần vẽ); đưa nút "Tải thêm lịch sử" và hàng Chỉ báo (CMO, CMO H2, Stoch RSI, MACD, Boll, Bảng thông tin, Nến đang chạy, Thước) vào cột trái thay chỗ; cột trái nay trôi cùng trang khi cuộn, có ô "Ghim cột trái" nếu muốn đứng yên như trước. Cách tính không đổi.</li> <li><b>V3.32</b> sửa: nút "Tải thêm lịch sử" nay tải thêm cả nến H2, nên ô CMO H2 vẽ dài thêm theo biểu đồ.</li> <li><b>V3.31</b> dời thanh tiêu đề (coin, trạng thái, Tạm dừng) vào cột trái, để biểu đồ lên sát đầu trang.</li> <li><b>V3.30</b> ô CMO H2 đặt lên trên ô CMO H1.</li> <li><b>V3.29</b> tô độ dốc CMO cả vùng biểu đồ nến; bỏ hai ô lồng H1+H2, M30+M15; bỏ đánh dấu đỉnh H2.</li> <li><b>V3.28</b> chuyển cài đặt xuống dưới biểu đồ; tô vùng theo độ dốc cho cả H1, M30, M15, M3, H2, công cụ đặt cạnh ô "Hiện đường CMO làm mượt".</li> <li><b>V3.27</b> tô vùng CMO H2 có độ dốc trong khoảng tự đặt (điểm CMO/giờ).</li> <li><b>V3.26</b> thêm ô lồng CMO M30 (xanh ngọc) và CMO M15 (hồng) (ô tick "M30+M15").</li> <li><b>V3.25</b> thêm ô mới lồng CMO H1 (xanh dương) và CMO H2 (cam) trên cùng một khung (ô tick "H1+H2").</li> <li><b>V3.24</b> ô CMO H2 đánh dấu các điểm đỉnh CMO H2 (vòng tròn rỗng màu đỏ, ngược với chấm xanh đáy).</li> <li><b>V3.23</b> đánh số lại các mục: 3 (đáy sau cao hơn) và 4 (làm ngược lại).</li> <li><b>V3.22</b> ▽ tín hiệu ra vẽ rỗng; gom mục 4/4b vào một ô gập, chỉ còn ô "Hiện đường CMO làm mượt" ở ngoài.</li> <li><b>V3.21</b> bỏ mục "Quy luật chu kỳ chỉ báo" (ẩn hẳn, tắt 👎👍 và các đường chu kỳ); gập gọn phần chi tiết ở mục 4b và thông số làm mượt ở mục 5.</li> <li><b>V3.20</b> làm ngược lại phía bán: ▽ tín hiệu ra (CMO cùng có đỉnh ở 4 khung) và cảnh báo giảm ◇ M15, □ M3, ☆ M1 (đỉnh sau thấp hơn đỉnh trước), vẽ rỗng phía trên nến; có ô bật/tắt (mục 4b). Chỉ để nhìn.</li> <li><b>V3.18</b> hiện nến M3 đang chạy (làm mới vài giây một lần, có đếm ngược giờ đóng nến); khi nến đóng thì làm mới ngay cả các khung. Nến đang chạy chỉ để nhìn: tín hiệu và CMO vẫn tính trên nến đã đóng. Tắt ở ô "Nến đang chạy".</li><li><b>V3.17</b> thêm 📏 thước đo % chênh lệch giá (nút "Thước", bấm 2 điểm trên biểu đồ); ẩn bảng thông tin khi rê chuột (muốn xem lại thì tick "Bảng thông tin" ở mục Chỉ báo).</li><li><b>V3.16</b> bỏ đường CMO gốc (zích zắc) ở mọi khung khi đang bật "Hiện đường CMO làm mượt"; chỉ còn đường làm mượt (đỏ/xanh/tím) và các chấm xanh đáy. Tắt đường làm mượt (mục 5) thì đường CMO gốc hiện lại.</li>
 <li><b>V3.15</b> bố cục: biểu đồ lên trên cùng; bảng "Hiện tại" và hàng nút/Chỉ báo/KPI chuyển xuống dưới biểu đồ. Cột nhãn bên phải biểu đồ hẹp lại theo độ rộng nhãn giá thật (trước cố định 64px); tên khung (CMO H1, CMO M30..., Stoch RSI, MACD) và nhãn MA5 ↑/↓ chuyển vào góc trên trái từng khung, nên không còn chữ đè lên nhau với các mốc 50/0/-50; nhãn của dấu cộng gióng ở các khung chỉ báo chỉ ghi giá trị. Cách tính không đổi.</li>
 <li><b>V3.14</b> dời biểu đồ sang trái: chừa 10 nến trống bên phải (cộng 1 ô đệm vốn có) để nhìn thoáng nến mới nhất; chỉnh ở ô "Chừa trống phải (nến)" trong mục tham số của hàng Chỉ báo (0 = như cũ). Có thể kéo thêm sang trái tới số nến đó; dấu cộng gióng vẫn dùng được ở vùng trống. Cách tính không đổi.</li>
 <li><b>V3.13</b> thêm mục 5: đường CMO làm mượt (SMA n nến của chính khung) trên từng ô CMO, tô đỏ khi đang giảm, xanh khi đang tăng, tím khi đi ngang; thêm cột "CMO làm mượt (xu hướng)" ở bảng Hiện tại (hướng, giá trị, đã kéo dài bao lâu). Chỉ để nhìn, không chặn mua.</li>
@@ -108,7 +209,7 @@ details p,details li{font-size:12px;color:var(--mu);margin:4px 0}
 <li><b>V3.8</b> thêm ◆ tím: nến vừa xác nhận chấm xanh M15 có CMO cao hơn hoặc bằng chấm xanh M15 trước, và CMO H1, M30 đều &lt; 0; kèm danh sách thời điểm. Chỉ để nhìn.</li>
 <li><b>V3.7</b> chỉ giữ ô CMO H2 (bỏ H4, H6); không có đánh dấu ◆ cam. H2 chỉ để tham khảo, không tham gia điều kiện vào lệnh.</li>
 <li><b>V3.4</b> thêm các ô CMO khung H2, H4, H6 (chấm xanh = đáy CMO, nền xanh = đáy còn hiệu lực). Chỉ để tham khảo: kiểm tra trên NEAR 6 năm cho thấy đáy CMO ở các khung lớn không tạo lợi thế so với vào ngẫu nhiên.</li>
-<li><b>V3.3</b> thêm cảnh báo nguy cơ tăng 👍 (đối xứng với cảnh báo giảm 👎, thay cho mũi tên ▼ ▲ để khỏi nhầm với ký hiệu vào/ra lệnh; 👎 tông đỏ, 👍 tông xanh) cho CMO, Stoch RSI, MACD; bảng chu kỳ ở thẻ "Hiện tại" được ẩn; có ô bật/tắt riêng 👎 và 👍.; điện thoại: chụm 2 ngón trên biểu đồ để phóng to/thu nhỏ, kéo ngang để cuộn nến, vuốt dọc để cuộn trang; mặc định mục 3: bật cả CMO, Stoch RSI, MACD, 👎, 👍; ngưỡng đảo chiều 22 / 22 / 1, 3 chu kỳ so sánh; thêm dấu cộng lớn nét đứt để gióng bằng chuột kiểu OKX (đường dọc bám theo nến, đường ngang theo chuột, nhãn giá/giá trị chỉ báo bên phải và nhãn giờ ở dưới; trên điện thoại chạm 1 lần để hiện); số khung (phút) ghi trong bàn tay cảnh báo; bàn tay tô màu phẳng theo màu cảnh báo, bỏ nét đen; số khung trong bàn tay nhỏ hơn, không viền; thêm đường Boll (20, 2) trên khung giá, bật/tắt và chỉnh tham số ở hàng "Chỉ báo"</li>
+<li><b>V3.3</b> thêm cảnh báo nguy cơ tăng 👍 (đối xứng với cảnh báo giảm 👎, thay cho mũi tên ▽ ▲ để khỏi nhầm với ký hiệu vào/ra lệnh; 👎 tông đỏ, 👍 tông xanh) cho CMO, Stoch RSI, MACD; bảng chu kỳ ở thẻ "Hiện tại" được ẩn; có ô bật/tắt riêng 👎 và 👍.; điện thoại: chụm 2 ngón trên biểu đồ để phóng to/thu nhỏ, kéo ngang để cuộn nến, vuốt dọc để cuộn trang; mặc định mục 3: bật cả CMO, Stoch RSI, MACD, 👎, 👍; ngưỡng đảo chiều 22 / 22 / 1, 3 chu kỳ so sánh; thêm dấu cộng lớn nét đứt để gióng bằng chuột kiểu OKX (đường dọc bám theo nến, đường ngang theo chuột, nhãn giá/giá trị chỉ báo bên phải và nhãn giờ ở dưới; trên điện thoại chạm 1 lần để hiện); số khung (phút) ghi trong bàn tay cảnh báo; bàn tay tô màu phẳng theo màu cảnh báo, bỏ nét đen; số khung trong bàn tay nhỏ hơn, không viền; thêm đường Boll (20, 2) trên khung giá, bật/tắt và chỉnh tham số ở hàng "Chỉ báo"</li>
 <li><b>V3.2</b> quy luật chu kỳ cho CMO, Stoch RSI và MACD (histogram), mỗi chỉ báo một màu mũi tên 👎 trên nến; thêm tải nến M1; chỉ báo, không chặn mua.</li>
 <li><b>V3.0</b> gộp 5 cách lọc xu hướng × 3 mức biến động M30 × 2 mức hồi M15 = 30 tổ hợp, xếp thành thang 30 mức từ dễ đến chặt (theo tỷ lệ tín hiệu còn lại trung bình NEAR/BTC/ETH); mũi tên tín hiệu ghi số mức + màu.</li>
 <li><b>V2.2</b> "CMO đáy phải ≤" cố định bằng 0, chuyển vào "Cách đọc / quy ước".</li>
@@ -117,18 +218,16 @@ details p,details li{font-size:12px;color:var(--mu);margin:4px 0}
 <li><b>V1.2</b> thêm "M15: lần hồi sâu gần nhất tối thiểu".</li>
 <li><b>V1.1</b> thêm lọc xu hướng, biến động M30 tối thiểu, cắt lỗ.</li>
 <li><b>V1.0</b> thoát lệnh khi CMO M30 vượt ngưỡng.</li></ul></details>
-</aside>
-<section>
-
-<div class="card"><div id="cvw" style="position:relative"><canvas id="cv"></canvas><canvas id="cx"></canvas></div>
-<details><summary>Cách đọc biểu đồ</summary><p>Lăn chuột để phóng to/thu nhỏ, giữ chuột trái kéo để xem quá khứ, nhấp đúp để đặt lại. Mỗi bảng CMO là một khung (H1, M30, M15, M3) căn theo trục M3: chấm xanh = đáy CMO, nền xanh = đáy còn hiệu lực, đường vàng đứt = mức CMO đáy phải thấp hơn. Mũi tên xanh = tín hiệu; nhãn V = mua, R = bán; vùng nền xanh/đỏ = đang giữ lệnh lãi/lỗ.</p></details></div>
+</div></div>
 <div class="card"><h2>Hiện tại · <span id="cn"></span></h2><table id="sum"></table><p id="agree" class="hid" style="margin:8px 0 0"></p><div id="cyc" style="display:none"></div></div>
 <div class="card"><div class="cfg hid" id="cfg"></div>
-<div class="bar" style="margin-bottom:6px"><label class="hid">Số nến <input type="range" id="cnt" min="50" max="600" step="10"></label><label class="hid">Kéo về quá khứ <input type="range" id="pos" min="0" max="1000" step="1"></label><button class="g hid" id="zin">Phóng to</button><button class="g hid" id="zout">Thu nhỏ</button><button class="g hid" id="zrst">Đặt lại</button><button class="g" id="more">Tải thêm lịch sử</button></div>
-<div class="bar" style="margin-bottom:6px"><b style="font-size:13px">Chỉ báo:</b><label><input type="checkbox" id="vcmo"> CMO</label><label><input type="checkbox" id="vbig"> CMO H2</label><label><input type="checkbox" id="vsr"> Stoch RSI</label><label><input type="checkbox" id="vmacd"> MACD</label><label><input type="checkbox" id="vbb"> Boll</label><label><input type="checkbox" id="vtip"> Bảng thông tin</label><label><input type="checkbox" id="vlive"> Nến đang chạy</label><button class="g" id="rul" type="button">📏 Thước: tắt</button>
-<details style="margin:0"><summary>tham số Stoch RSI / MACD / Boll</summary><div class="bar" style="margin-top:4px"><span class="note">RSI</span><input type="number" id="rsi" min="2" max="60"><span class="note">Stoch</span><input type="number" id="stp" min="2" max="60"><span class="note">%K</span><input type="number" id="sk" min="1" max="10"><span class="note">%D</span><input type="number" id="sd" min="1" max="10"><span class="note">MACD</span><input type="number" id="mf" min="2" max="100"><input type="number" id="ms" min="3" max="200"><input type="number" id="mg" min="2" max="100"><span class="note">Boll kỳ</span><input type="number" id="bbn" min="2" max="200"><span class="note">độ lệch</span><input type="number" id="bbk" min="0.5" max="5" step="0.1"><span class="note">Chừa trống phải (nến)</span><input type="number" id="padR" min="0" max="100"></div></details></div>
-<div id="kp" class="bar kpi" style="margin-bottom:6px"></div></div>
+<div class="bar" style="margin-bottom:6px"><label class="hid">Số nến <input autocomplete="off" type="range" id="cnt" min="50" max="600" step="10"></label><label class="hid">Kéo về quá khứ <input autocomplete="off" type="range" id="pos" min="0" max="1000" step="1"></label><button class="g hid" id="zin">Phóng to</button><button class="g hid" id="zout">Thu nhỏ</button><button class="g hid" id="zrst">Đặt lại</button></div>
+<div class="bar" style="margin-bottom:6px">
+
+</div>
+</div>
 </section></div>
+<div class="card"><h2>Hiệu quả theo mức lọc (chiến lược đang chọn)</h2><div id="kp" class="bar kpi" style="margin-bottom:6px"></div><div id="lvs"></div></div>
 <div class="card"><h2>Các lệnh (khung <span id="tn"></span>, mỗi lúc chỉ giữ một lệnh)</h2><div id="trs"></div></div>
 <div id="tip"></div>
 <script>
@@ -139,7 +238,7 @@ function stochRsi2(c){const n=c.length,rsi=new Array(n).fill(NaN),raw=rsi.slice(
   for(let i=S.rsi+S.stp;i<n;i++){let lo=1e99,hi=-1e99,ok=true;for(let k=i-S.stp+1;k<=i;k++){const v=rsi[k];if(v!==v){ok=false;break;}if(v<lo)lo=v;if(v>hi)hi=v;}if(ok&&hi>lo)raw[i]=100*(rsi[i]-lo)/(hi-lo);}
   const sma=(x,p)=>{const o=new Array(n).fill(NaN);for(let i=p-1;i<n;i++){let s=0,ok=true;for(let k=i-p+1;k<=i;k++){if(x[k]!==x[k]){ok=false;break;}s+=x[k];}if(ok)o[i]=s/p;}return o;};const K=sma(raw,S.sk);return{K,D:sma(K,S.sd)};}
 function macd3(c){const f=ema(c,S.mf),w=ema(c,S.ms),l=f.map((v,i)=>v-w[i]),sg=ema(l,S.mg);return{l,s:sg,h:l.map((v,i)=>v-sg[i])};}
-const VER="V3.23",TFS=["H1","M30","M15","M3"],XS=["H2"];
+const VER="V3.78",TFS=["H1","M30","M15","M3"],XS=["H6","H4","H2"],VX=a=>a&&a.rx?XS.filter(T=>a.rx.al[T]&&S[{H2:"vbig",H4:"vh4",H6:"vh6"}[T]]):[];document.title="CMO 4 khung · "+VER;
 function cmoBottoms(M,n,lvl){const piv=[];for(let i=n;i<M.length-n;i++){if(!(M[i]===M[i]&&M[i]<=lvl))continue;let ok=true;for(let k=1;ok&&k<=n;k++)if(!(M[i]<M[i-k]&&M[i]<=M[i+k]))ok=false;if(ok)piv.push(i);}return piv;}
 function confl(B3,L,o,FR,opt){FR=FR||TFS;const N=B3.length,D3=18e4,al={},ok={},pv={},pt={},M3=cmoOf(B3.map(b=>b.c),o.p),tIdx=new Map(B3.map((b,i)=>[b.t,i]));
   for(const X of FR){const src=X==="M3"?{B:B3,dur:D3}:L[X];if(!src||!src.B.length){if(opt)continue;return null;}const B=src.B,dur=src.dur,M=X==="M3"?M3:cmoOf(B.map(b=>b.c),o.p),piv=cmoBottoms(M,o.n,o.thr),a=new Array(N).fill(NaN),k=new Array(N).fill(false);let j=-1,pi=-1;
@@ -195,13 +294,13 @@ function cycAll(x,B3){const tI=new Map(B3.map((b,i)=>[b.t,i])),by={};
     for(const a of by[ind][T].alUp){if(!mu.has(a.i))mu.set(a.i,{});(mu.get(a.i)[ind]=mu.get(a.i)[ind]||[]).push(T);}}
   return{by,marks:[...m.entries()].map(([i,o])=>({i,o})),marksUp:[...mu.entries()].map(([i,o])=>({i,o}))};}
 function cycView(){const a=AN.M3,el=$("cyc");if(!a||!a.cy){el.innerHTML="";return;}const f=v=>v.length?v.map(z=>z.toFixed(3)).join(" → "):"-";let h="",any=false;
-  for(const ind in CYI){const q=CYI[ind];if(!S[q.on])continue;any=true;h+=`<tr><td colspan="5" style="background:var(--sf)"><b style="color:${q.col}">▼ ${q.n}</b></td></tr>`;
+  for(const ind in CYI){const q=CYI[ind];if(!S[q.on])continue;any=true;h+=`<tr><td colspan="5" style="background:var(--sf)"><b style="color:${q.col}">▽ ${q.n}</b></td></tr>`;
     for(const T of CYT){const c=a.cy.by[ind][T];if(!c)continue;h+=`<tr><td><b>${T}</b></td><td>${f(c.u)}</td><td>${f(c.d)}</td><td class="${c.now?"no":""}">${c.now?"<b>đang khớp</b>":"không"}</td><td>${c.lastT?tf(c.lastT):"chưa có"}</td></tr>`;}}
   if(!any){el.innerHTML="";return;}
   el.innerHTML=`<h2 style="margin-top:12px">Quy luật chu kỳ chỉ báo (thử nghiệm): giá có nguy cơ giảm?</h2><table><tr><th>Khung</th><th>Hiệu suất các chân TĂNG (% giá / điểm chỉ báo)</th><th>Hiệu suất các chân GIẢM</th><th>Quy luật</th><th>Cảnh báo gần nhất</th></tr>${h}</table><p class="note">Khớp = ${S.cyk} chân tăng gần nhất của chỉ báo kéo giá lên ngày càng ít và ${S.cyk} chân giảm gần nhất kéo giá xuống ngày càng nhiều. Bàn tay 👎 trên nến, mỗi chỉ báo một sắc đỏ, ghi khung bên cạnh. Chỉ báo, không chặn mua; xem kết quả kiểm tra ở mục 3 bên trái.</p>`;}
 const API="https://www.okx.com/api/v5/market/",$=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const TF={M1:["1m",6e4,3000],M3:["3m",18e4,3000],M15:["15m",9e5,1500],M30:["30m",18e5,1500],H1:["1H",36e5,800],H2:["2H",72e5,300],D1:["1Dutc",864e5,300]};
-const S={smOn:true,smN:5,smE:0.5,mk15:true,mk3:true,mk1:true,dnOn:true,mkth:0,vcmo:true,vbig:true,vsr:false,vmacd:false,rsi:14,stp:14,sk:3,sd:3,mf:12,ms:26,mg:9,coin:"NEAR-USDT",tf:"M3",htf:"H1",hm:"both",dir:"long",n:1,w:1,thr:0,p:14,only:true,cnt:200,pos:-10,padR:10,hold:60,xm:"m30",xt:70,xc:0,en:"sig",lvl:1,sl:0,cyC:false,cyS:false,cyM:false,cyR:22,cyRs:22,cyRm:1,cyk:3,cyDn:false,cyUp:false,vbb:true,vtip:false,vlive:true,bbn:20,bbk:2};
+const TF={M1:["1m",6e4,3000],M3:["3m",18e4,3000],M15:["15m",9e5,1500],M30:["30m",18e5,1500],H1:["1H",36e5,800],H2:["2H",72e5,300],H4:["4H",144e5,300],H6:["6Hutc",216e5,300],D1:["1Dutc",864e5,300]};
+const S={pin:false,smOn:true,smN:5,smE:0.5,mk15:true,mk3:true,mk1:true,dnOn:true,mkth:0,vcmo:true,vbig:true,vh4:true,vh6:true,vsr:false,vmacd:false,rsi:14,stp:14,sk:3,sd:3,mf:12,ms:26,mg:9,coin:"NEAR-USDT",tf:"M3",htf:"H1",hm:"both",dir:"long",n:1,w:1,thr:0,p:14,only:true,cnt:200,pos:-10,padR:10,hold:60,xm:"phase",xt:70,xc:0,en:"sig",st:"old",xa1:true,xa2:true,xa3:true,xa4:true,hc:true,hT:-1,hR:true,h4e:false,hE:"zone",hZ1:10,hZ2:100,hgH2:false,hgH1:false,hgM30:false,hgM15:false,hgM3:false,hgX:50,hgMX:40,hS:-20,hM:"bot",hW:120,hD:0,hX:"bigbg",lvl:1,sl:0,cyC:false,cyS:false,cyM:false,cyR:22,cyRs:22,cyRm:1,cyk:3,cyDn:false,cyUp:false,vbb:true,vtip:false,vlive:true,bbn:20,bbk:2};
 const COINS=["NEAR-USDT","BTC-USDT","ETH-USDT","LTC-USDT","SOL-USDT","XRP-USDT","AVAX-USDT"],D={},AN={},KS=["M1","M3","M15","M30"];let busy=false;
 const fmt=v=>v>=100?v.toFixed(2):v>=1?v.toFixed(4):v.toPrecision(4),pc=v=>(100*v).toFixed(2)+"%",tf=t=>new Date(t).toLocaleString("vi-VN",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 const HOSTS=["https://www.okx.com","https://aws.okx.com","https://okx.com"];let HI=0;
@@ -237,20 +336,38 @@ function mkFilter(B3,x){const N=B3.length,F={ok:()=>true,info:[]};if(!x.H1||!x.M
   F.lvl=(i,c)=>{const tr={none:true,h1:e50h[i]>=e200h[i],p200:c>=e200h[i],d50:e50d?c>=e50d[i]:false};tr.both=tr.h1&&tr.d50;let best=1;
     for(let k=0;k<LV.length;k++){const q=LV[k];if(tr[q[0]]&&(q[1]===0||pa[i]>=q[1])&&(q[2]===0||(ld[i]===ld[i]&&ld[i]>=q[2])))best=k+1;}return best;};
   F.ok=(i,c)=>F.lvl(i,c)>=S.lvl;return F;}
-function mkTrades(B,dn,ev,H,r,F){const out=[],N=B.length,a=r&&r.al&&r.al.M30;let free=-1;for(const e of ev){if(e.c<free)continue;
-    let en=e.c;if(S.en==="red"){en=-1;for(let i=e.c+1;i<N;i++)if(B[i].c<B[i].o){en=i;break;}if(en<0){out.pend=e.c;continue;}}
-    if(F&&!F.ok(en,B[en].c)){out.blocked=(out.blocked||0)+1;continue;}
-    const px=B[en].c;let x=-1,why="";
+let HC=null,HG=null,HO=null,HS=null;
+function hCycles(sm,raw,s4){const N=sm.length,kk=KM.H2,cs=[];let cur=null,neg=false,pend=false;for(let i=kk+1;i<N;i++){const v=sm[i],p=sm[i-1];if(v!==v||p!==p||sm[i-kk]!==sm[i-kk])continue;const sl=v-sm[i-kk];let ee=false;if(cur){const k4=KM.H4,r4=S.h4e&&s4&&i>=S.hW&&s4[i]===s4[i]&&s4[i-S.hW]===s4[i-S.hW]&&s4[i-k4]===s4[i-k4]&&(s4[i]-s4[i-S.hW])>=S.hD;if(S.hE!=="zone")ee=sl<S.hT;else if(pend){ee=!r4||(s4[i]>=S.hZ1&&s4[i]<=S.hZ2&&smDir(s4,"H4",i)<=0);}else if(v>=S.hZ1&&v<=S.hZ2&&smDir(sm,"H2",i)<=0){if(r4)pend=true;else ee=true;}}if(cur&&ee){cur.end=i;cs.push(cur);cur=null;pend=false;}if(!cur){if(p>=0&&v<0)neg=true;if(v>=0)neg=false;if(S.hM==="bot"?(v<S.hS&&smDir(sm,"H2",i)>0&&smDir(sm,"H2",i-1)<=0):(raw&&raw[i]===raw[i]&&raw[i]<S.hS&&smDir(sm,"H2",i)>0)){cur={s:i,end:N};neg=false;}}}if(cur)cs.push(cur);return cs;}
+function mkTrades(B,dn,ev,H,r,F,minL,EX){const out=[],N=B.length,a=r&&r.al&&r.al.M30,red=S.en==="red"||S.st==="new",ML=minL||S.lvl;let free=-1;for(const e of ev){if(e.c<free)continue;
+    let en=e.c;if(red){en=-1;for(let i=e.c+1;i<N;i++)if(B[i].c<B[i].o){en=i;break;}if(en<0){out.pend=e.c;continue;}}
+    if(F&&F.lvl&&F.lvl(en,B[en].c)<ML){out.blocked=(out.blocked||0)+1;continue;}
+    if(HG){let hi=false;for(const T of["H2","H1","M30","M15","M3"])if(S["hg"+T]&&HG[T]&&HG[T][en]>(T==="M15"?S.hgMX:S.hgX)){hi=true;break;}if(hi){out.blocked=(out.blocked||0)+1;continue;}}
+    let cend=N;if(S.hc&&HC){const cc=HC.find(q=>q.s<=en&&en<q.end);if(!cc){out.blocked=(out.blocked||0)+1;continue;}cend=cc.end;}
+    const px=B[en].c;let x=-1,why="";let XM=S.xm,ph=NaN;if(S.xm==="phase"){const q=HS&&en>=S.hW&&HS[en]===HS[en]&&HS[en-S.hW]===HS[en-S.hW]?HS[en]-HS[en-S.hW]:NaN;ph=q;XM=(q<S.hD)?S.hX:"alert";}
     for(let i=en+1;i<N;i++){
-      if(S.xm==="m30"){if(a&&a[i]>S.xt){x=i;why="CMO M30 > "+S.xt;break;}if(S.xc>0&&i-en>=S.xc){x=i;why="hết hạn "+S.xc+" nến";break;}}
+      if(S.hc&&HC&&i>=cend){x=i;why="hết chu kỳ H2";break;}
+      if(XM==="alert"){if(EX&&EX.k[i]){x=i;why="cảnh báo ra: "+EX.k[i];break;}}
+      else if(XM==="bigbg"){const gb=T=>HO[T]&&HO[T][i-1]&&!HO[T][i],nb=!((HO.H1&&HO.H1[i])||(HO.H2&&HO.H2[i]));if(nb&&(gb("H1")||gb("H2")||gb("M30"))){x=i;why=gb("H2")?"nền xanh CMO H2 hết":gb("H1")?"nền xanh CMO H1 hết":"nền xanh CMO M30 hết (không có khung lớn hơn)";break;}if(S.xc>0&&i-en>=S.xc){x=i;why="hết hạn "+S.xc+" nến";break;}}
+      else if(XM==="m30bg"){if(r&&r.ok&&r.ok.M30&&r.ok.M30[i-1]&&!r.ok.M30[i]){x=i;why="nền CMO M30 hết xanh";break;}if(S.xc>0&&i-en>=S.xc){x=i;why="hết hạn "+S.xc+" nến";break;}}
+      else if(XM==="m30"){if(a&&a[i]>S.xt){x=i;why="CMO M30 > "+S.xt;break;}if(S.xc>0&&i-en>=S.xc){x=i;why="hết hạn "+S.xc+" nến";break;}}
       else if(i-en>=H){x=i;why="giữ "+H+" nến";break;}
       if(S.sl>0&&(B[i].c/px-1)*100<=-S.sl){x=i;why="cắt lỗ −"+S.sl+"%";break;}}
     const open=x<0,xp=open?B[N-1].c:B[x].c;
-    out.push({c:en,sig:e.c,x:open?null:x,px,xp,open,ld:F&&F.ld?F.ld[en]:NaN,L:F&&F.lvl?F.lvl(en,B[en].c):1,net:((S.dir==="long"?xp/px-1:1-xp/px)-0.002)*100,a:e.a,b:e.b,why:open?"đang chờ CMO M30 > "+S.xt:why});free=open?1e9:x;}return out;}
-function recompute(){const x=D[S.coin];for(const k in AN)delete AN[k];if(!x||!x.M3||x.M3.length<100)return;const o={n:S.n,w:S.w,thr:S.thr,p:S.p},L={};for(const k of["H1","M30","M15"])if(x[k])L[k]={B:x[k],dur:TF[k][1]};const B=x.M3,r=confl(B,L,o);if(!r)return;const F=mkFilter(B,x);for(const e of r.ev)e.L=F.lvl?F.lvl(e.c,B[e.c].c):1;const L2={};for(const k of XS)if(x[k])L2[k]={B:x[k],dur:TF[k][1]};AN.M3={m1:m1Piv(x,B),rx:confl(B,L2,o,XS,true),B,dur:18e4,dn:new Array(B.length).fill(true),r,st:fwdStat(B,r.ev,S.hold,0.002),trs:mkTrades(B,null,r.ev,S.hold,r,F),cy:cycAll(x,B),sr:stochRsi2(B.map(b=>b.c)),mc:macd3(B.map(b=>b.c))};
-  try{const K=2*Math.max(...B.map(b=>b.h)),iv=q=>q?q.map(b=>({t:b.t,o:K-b.o,h:K-b.l,l:K-b.h,c:K-b.c,ok:b.ok})):q,xi={};for(const k in x)xi[k]=iv(x[k]);const Bi=xi.M3,Li={};for(const k of["H1","M30","M15"])if(xi[k])Li[k]={B:xi[k],dur:TF[k][1]};const ri=confl(Bi,Li,o);if(ri){const Fi=mkFilter(Bi,xi);for(const e of ri.ev)e.L=Fi.lvl?Fi.lvl(e.c,Bi[e.c].c):1;AN.INV={m1:m1Piv(xi,Bi),B,r:ri};}}catch(err){AN.INV=null;}}
+    out.push({c:en,sig:e.c,x:open?null:x,px,xp,open,ld:F&&F.ld?F.ld[en]:NaN,L:F&&F.lvl?F.lvl(en,B[en].c):1,net:((S.dir==="long"?xp/px-1:1-xp/px)-0.002)*100,a:e.a,b:e.b,why:open?(XM==="alert"?"đang chờ cảnh báo ra":(XM==="m30bg"||XM==="bigbg"?"đang chờ nền M30 hết xanh":"đang chờ CMO M30 > "+S.xt)):why});free=open?1e9:x;}return out;}
+function dnWarn(inv,B){const N=B.length,k=new Array(N).fill(""),add=(e,t)=>{if(e>=0&&e<N&&!k[e].includes(t))k[e]+=(k[e]?" + ":"")+t;};if(!inv)return k;const r2=inv.r,A=r2.al,mt=S.mkth;
+  if(S.xa1)for(const e of r2.ev)add(e.c,"▽ tín hiệu ra");
+  if(S.xa2){const P=r2.pv.M15||[];for(let q=1;q<P.length;q++){const p=P[q],o2=P[q-1],e=p.i+5;if(e>=N||!(p.v>=o2.v))continue;if(!(A.H1[e]<mt&&A.M30[e]<mt))continue;add(e,"◇ M15");}}
+  if(S.xa3){const P=r2.pv.M3||[];for(let q=1;q<P.length;q++){const p=P[q],o2=P[q-1],e=p.i+S.n;if(e>=N||!(p.v>=o2.v))continue;if(!(A.H1[e]<mt&&A.M30[e]<mt&&A.M15[e]<mt))continue;add(e,"□ M3");}}
+  if(S.xa4)for(const p of(inv.m1||[])){if(!(A.H1[p.ie]<mt&&A.M30[p.ie]<mt&&A.M15[p.ie]<mt&&A.M3[p.ie]<mt))continue;add(p.e,"☆ M1");}
+  return k;}
+function lvStats(B,ev,r,F,EX){const o=[];for(let L=1;L<=30;L++){const t=mkTrades(B,null,ev,S.hold,r,F,L,EX),c=t.filter(q=>!q.open),n=c.length,sm=c.reduce((s,q)=>s+q.net,0),w=c.filter(q=>q.net>0).length;o.push({L,n,w,sum:sm,avg:n?sm/n:NaN,worst:n?Math.min(...c.map(q=>q.net)):NaN,best:n?Math.max(...c.map(q=>q.net)):NaN,open:t.some(q=>q.open)});}return o;}
+function recompute(){const x=D[S.coin];for(const k in AN)delete AN[k];if(!x||!x.M3||x.M3.length<100)return;const o={n:S.n,w:S.w,thr:S.thr,p:S.p},L={};for(const k of["H1","M30","M15"])if(x[k])L[k]={B:x[k],dur:TF[k][1]};const B=x.M3,r=confl(B,L,o);if(!r)return;const F=mkFilter(B,x);for(const e of r.ev)e.L=F.lvl?F.lvl(e.c,B[e.c].c):1;const L2={};for(const k of XS)if(x[k])L2[k]={B:x[k],dur:TF[k][1]};const XL=XS.filter(k=>L2[k]),rx=XL.length?confl(B,L2,o,XL,true):null;
+  let inv=null;try{let hh=0;for(const b of B)if(b.h>hh)hh=b.h;const K=2*hh,iv=q=>q?q.map(b=>({t:b.t,o:K-b.o,h:K-b.l,l:K-b.h,c:K-b.c,ok:b.ok})):q,xi={};for(const k in x)xi[k]=iv(x[k]);const Bi=xi.M3,Li={};for(const k of["H1","M30","M15"])if(xi[k])Li[k]={B:xi[k],dur:TF[k][1]};const ri=confl(Bi,Li,o);if(ri){const Fi=mkFilter(Bi,xi);for(const e of ri.ev)e.L=Fi.lvl?Fi.lvl(e.c,Bi[e.c].c):1;inv={m1:m1Piv(xi,Bi),B,r:ri};}}catch(err){inv=null;}
+  const EX={k:dnWarn(inv,B)};HS=(rx&&rx.al.H2)?smOf(rx,"H2"):null;HG=Object.assign({},r.al,{H2:rx&&rx.al.H2});HO={M30:r.ok.M30,H1:r.ok.H1,H2:rx&&rx.ok&&rx.ok.H2};HC=(rx&&rx.al.H2)?hCycles(smOf(rx,"H2"),rx.al.H2,rx.al.H4?smOf(rx,"H4"):null):null;
+  if(S.st==="new"&&rx&&rx.al.H2){const sm=smOf(rx,"H2"),kk=KM.H2,N0=B.length,ev=[];let prev=false;for(let i=0;i<N0;i++){let c=false;if(i>=kk&&sm[i]===sm[i]&&sm[i-kk]===sm[i-kk])c=smDir(sm,"H2",i)>=0&&r.ok.M15[i]&&r.ok.M30[i];if(c&&!prev)ev.push({c:i,L:F.lvl?F.lvl(i,B[i].c):1});prev=c;}r.ev=ev;}
+  AN.M3={m1:m1Piv(x,B),rx,B,dur:18e4,dn:new Array(B.length).fill(true),r,st:fwdStat(B,r.ev,S.hold,0.002),trs:mkTrades(B,null,r.ev,S.hold,r,F,0,EX),lvs:lvStats(B,r.ev,r,F,EX),cy:cycAll(x,B),sr:stochRsi2(B.map(b=>b.c)),mc:macd3(B.map(b=>b.c))};AN.INV=inv;}
 // ---- V3.13: CMO làm mượt = trung bình (SMA) n nến của chính khung đó, tính trên chuỗi CMO đã căn theo trục M3 (chỉ dùng nến đã đóng)
-const KM={H1:20,M30:10,M15:5,M3:1,H2:40};
+const KM={H1:20,M30:10,M15:5,M3:1,H2:40,H4:80,H6:120};
 function smOf(rr,T){rr.sm=rr.sm||{};const key=T+"|"+S.smN;if(rr.sm[key])return rr.sm[key];const al=rr.al[T],k=KM[T]||1,w=Math.max(2,Math.round(S.smN))*k,n=al.length,o=new Array(n).fill(NaN);let s=0,c=0;
   for(let i=0;i<n;i++){const v=al[i];if(v===v){s+=v;c++;}if(i>=w){const u=al[i-w];if(u===u){s-=u;c--;}}if(c===w)o[i]=s/w;}return rr.sm[key]=o;}
 function smDir(sm,T,i){const k=KM[T]||1,d=sm[i]-sm[i-k];return d!==d?0:d>S.smE?1:d<-S.smE?-1:0;}
@@ -262,17 +379,18 @@ function summary(){$("cn").textContent=S.coin;const a=AN.M3;if(!a){$("sum").inne
   const crossRow="";
   $("sum").innerHTML='<tr><th>Khung</th><th>CMO hiện tại</th><th>Đáy CMO gần nhất (đã xác nhận)</th><th>Đáy còn hiệu lực</th>'+(S.smOn?"<th>CMO làm mượt (xu hướng)</th>":"")+'</tr>'+rows+crossRow;
   const ev=r.ev,last=ev[ev.length-1];
-  $("agree").innerHTML=(r.all[i]?'<b class="ok">Lúc này cả 4 khung cùng có đáy CMO còn hiệu lực.</b> ':'Lúc này chưa đủ 4 khung. ')+`Dữ liệu ${N} nến M3 (${(N*18e4/864e5).toFixed(1)} ngày): <b>${ev.length}</b> tín hiệu`+(last?`, gần nhất ${tf(B[last.c].t+18e4)}`:"")+(st.n?`; TB sau ${S.hold} nến ${pc(st.sum/st.n)}, thắng ${(100*st.win/st.n).toFixed(0)}% (nền ${pc(st.bsum/st.bn)})`:"")+".";}
+  $("agree").innerHTML=(S.st==="new"?(()=>{const rx=a.rx,h2=rx&&rx.al.H2?smOf(rx,"H2"):null,d=h2&&h2[i]===h2[i]?smDir(h2,"H2",i):null;return'Điều kiện vào (mới) lúc này: CMO H2 mượt '+(d===null?'chưa đủ dữ liệu':d<0?'<b class="no">đang đỏ</b>':'<b class="ok">không đỏ</b>')+' · nền M15 '+(r.ok.M15[i]?'<b class="ok">xanh</b>':'không')+' · nền M30 '+(r.ok.M30[i]?'<b class="ok">xanh</b>':'không')+'. ';})():(r.all[i]?'<b class="ok">Lúc này cả 4 khung cùng có đáy CMO còn hiệu lực.</b> ':'Lúc này chưa đủ 4 khung. '))+`Dữ liệu ${N} nến M3 (${(N*18e4/864e5).toFixed(1)} ngày): <b>${ev.length}</b> tín hiệu vào`+(last?`, gần nhất ${tf(B[last.c].t+18e4)}`:"")+(st.n?`; TB sau ${S.hold} nến ${pc(st.sum/st.n)}, thắng ${(100*st.win/st.n).toFixed(0)}% (nền ${pc(st.bsum/st.bn)})`:"")+".";}
 let SC=null,LIVE=null,fastBusy=false;
 function showErr(t){let d=document.getElementById("errbox");if(!d){d=document.createElement("div");d.id="errbox";d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fee2e2;color:#991b1b;padding:6px 10px;font:12px system-ui;max-height:30vh;overflow:auto";document.body.appendChild(d);}d.textContent="Lỗi trang: "+String(t).slice(0,500);}
 window.addEventListener("error",e=>showErr((e.message||"lỗi")+" @dòng "+e.lineno));window.addEventListener("unhandledrejection",e=>showErr("promise: "+(e.reason&&e.reason.message||e.reason)));
 function draw(){try{drawX();}catch(e){showErr("vẽ biểu đồ: "+(e&&e.message||e));}}
-function drawX(){const a=AN[S.tf],cv=$("cv");if(!a)return;const SH=80,PHm=360,nv=(S.vcmo?4:0)+((S.vbig&&a.rx&&a.rx.al.H2)?1:0)+(S.vsr?1:0)+(S.vmacd?1:0);cv.style.height=(44+PHm+16+nv*(SH+16)+26)+"px";const dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;{const cx=$("cx");cx.width=cv.width;cx.height=cv.height;cx.style.height=cv.style.height;}const g=cv.getContext("2d");g.scale(dpr,dpr);g.clearRect(0,0,w,h);
-  const {B,dn,r}=a,M=r.M,N=B.length,cnt=Math.min(S.cnt,N-1),off=Math.max(-(S.padR||0),Math.min(S.pos,N-cnt)),endS=N-off,end=Math.min(N,endS),start=endS-cnt,L=8,R=(()=>{g.font="12px system-ui";let l=1e99,h=-1e99;for(let i=start;i<end;i++){if(B[i].l<l)l=B[i].l;if(B[i].h>h)h=B[i].h;}if(!(h>l))return 52;const p=(h-l)*.06;return Math.max(44,Math.ceil(Math.max(g.measureText(fmt(l-p)).width,g.measureText(fmt(h+p)).width))+10);})(),cw=w-L-R,bw=cw/(cnt+1),X=i=>L+(i-start)*bw+bw/2,css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const p1=44,ph=PHm,ch=SH,pan=[];let pi=0;const pY=()=>p1+ph+16+(pi++)*(SH+16);const p2s=S.vcmo?TFS.map(()=>pY()):[],pB=(S.vbig&&a.rx)?XS.map(()=>pY()):[],pS=S.vsr?pY():-1,pM=S.vmacd?pY():-1,pEnd=p1+ph+(nv?16+nv*(SH+16)-16:0);let lo=1e99,hi=-1e99;for(let i=start;i<end;i++){lo=Math.min(lo,B[i].l);hi=Math.max(hi,B[i].h);}const LVC=(S.vlive&&LIVE&&LIVE.inst===S.coin&&S.tf==="M3"&&LIVE.t>B[N-1].t&&N>=start&&N<endS)?LIVE:null;if(LVC){lo=Math.min(lo,LVC.l);hi=Math.max(hi,LVC.h);}const pd=(hi-lo)*.06||1e-9;lo-=pd;hi+=pd;
+function drawX(){const a=AN[S.tf],cv=$("cv");if(!a)return;const SH=80,PHm=360,nv=(S.vcmo?4:0)+VX(a).length+(S.vsr?1:0)+(S.vmacd?1:0);cv.style.height=(44+PHm+16+nv*(SH+16)+26)+"px";const dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;{const cx=$("cx");cx.width=cv.width;cx.height=cv.height;cx.style.height=cv.style.height;}const g=cv.getContext("2d");g.scale(dpr,dpr);g.clearRect(0,0,w,h);
+  const {B,dn,r}=a,M=r.M,N=B.length,cnt=Math.min(S.cnt,N-1),off=Math.max(-Math.max(S.padR||0,Math.round(S.cnt*.6)),Math.min(S.pos,N-cnt)),endS=N-off,end=Math.min(N,endS),start=endS-cnt,L=8,R=(()=>{g.font="12px system-ui";let l=1e99,h=-1e99;for(let i=start;i<end;i++){if(B[i].l<l)l=B[i].l;if(B[i].h>h)h=B[i].h;}if(!(h>l))return 52;const p=(h-l)*.06;return Math.max(44,Math.ceil(Math.max(g.measureText(fmt(l-p)).width,g.measureText(fmt(h+p)).width))+10);})(),cw=w-L-R,bw=cw/(cnt+1),X=i=>L+(i-start)*bw+bw/2,css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const p1=44,ph=PHm,ch=SH,pan=[];let pi=0;const pY=()=>p1+ph+16+(pi++)*(SH+16);const pB=VX(a).map(()=>pY()),p2s=S.vcmo?TFS.map(()=>pY()):[],pS=S.vsr?pY():-1,pM=S.vmacd?pY():-1,pEnd=p1+ph+(nv?16+nv*(SH+16)-16:0);let lo=1e99,hi=-1e99;for(let i=start;i<end;i++){lo=Math.min(lo,B[i].l);hi=Math.max(hi,B[i].h);}const LVC=(S.vlive&&LIVE&&LIVE.inst===S.coin&&S.tf==="M3"&&LIVE.t>B[N-1].t&&N>=start&&N<endS)?LIVE:null;if(LVC){lo=Math.min(lo,LVC.l);hi=Math.max(hi,LVC.h);}const pd=(hi-lo)*.06||1e-9;lo-=pd;hi+=pd;
   const Y=v=>p1+(hi-v)/(hi-lo)*ph;pan.push({y0:p1,y1:p1+ph,pv:y=>hi-(y-p1)/ph*(hi-lo),f:y=>fmt(hi-(y-p1)/ph*(hi-lo))});g.font="12px system-ui";g.strokeStyle=css("--bd");g.strokeRect(L,p1,cw,ph);g.fillStyle=css("--mu");
   for(let q=0;q<=4;q++){const v=lo+(hi-lo)*q/4;g.beginPath();g.moveTo(L,Y(v));g.lineTo(L+cw,Y(v));g.stroke();g.fillText(fmt(v),L+cw+4,Y(v)+4);}
   
+  if(S.hc&&HC&&S.tf==="M3")for(const c of HC){const xa=X(c.s),xb=c.end>=N?Math.min(L+cw,X(N-1)+bw/2):X(c.end);if(xb<L||xa>L+cw)continue;const x1=Math.max(xa,L),x2=Math.min(xb,L+cw);g.fillStyle='rgba(124,58,237,.09)';g.fillRect(x1,p1,x2-x1,ph);g.fillStyle='rgba(124,58,237,.7)';g.fillRect(x1,p1,x2-x1,3);}
   for(const [ti,q] of a.trs.entries()){const xa=X(q.c),xb=q.open?Math.min(L+cw,X(N-1)+bw/2):X(q.x);if(xb<L||xa>L+cw)continue;g.fillStyle=q.net>=0?'rgba(21,128,61,.12)':'rgba(185,28,28,.12)';g.fillRect(Math.max(xa,L),p1,Math.min(xb,L+cw)-Math.max(xa,L),ph);}
   for(let i=start;i<end;i++){const b=B[i],col=css(b.c>=b.o?"--up":"--dn");g.strokeStyle=g.fillStyle=col;g.beginPath();g.moveTo(X(i),Y(b.h));g.lineTo(X(i),Y(b.l));g.stroke();const y1=Y(Math.max(b.o,b.c)),y2=Y(Math.min(b.o,b.c));g.fillRect(X(i)-Math.max(bw*.32,.5),y1,Math.max(bw*.64,1),Math.max(1,y2-y1));}
   if(LVC){const x=X(N),b=LVC,up=b.c>=b.o,col=css(up?"--up":"--dn"),bwid=Math.max(bw*.64,1),yy1=Y(Math.max(b.o,b.c)),hh=Math.max(1,Y(Math.min(b.o,b.c))-yy1);g.save();g.beginPath();g.rect(L,p1,cw,ph);g.clip();g.strokeStyle=g.fillStyle=col;g.beginPath();g.moveTo(x,Y(b.h));g.lineTo(x,Y(b.l));g.stroke();g.globalAlpha=.3;g.fillRect(x-bwid/2,yy1,bwid,hh);g.globalAlpha=1;g.strokeRect(x-bwid/2,yy1,bwid,hh);g.setLineDash([3,3]);g.beginPath();g.moveTo(x,Y(b.c));g.lineTo(L+cw,Y(b.c));g.stroke();g.setLineDash([]);g.restore();
@@ -283,7 +401,7 @@ function drawX(){const a=AN[S.tf],cv=$("cv");if(!a)return;const SH=80,PHm=360,nv
       for(const [key,col] of [["u","#8b5cf6"],["m","#f59e0b"],["l","#8b5cf6"]]){g.strokeStyle=col;g.lineWidth=1.1;g.beginPath();for(let q=f;q<V.length;q++){const x=X(start+q),y=Y(V[q][key]);q===f?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();}}
     g.restore();
     }
-  const PL=[];if(S.vcmo)TFS.forEach((T,q)=>PL.push([T,p2s[q],r]));if(S.vbig&&a.rx)XS.forEach((T,q)=>{if(a.rx.al[T])PL.push([T,pB[q],a.rx]);});
+  const PL=[];if(S.vcmo)TFS.forEach((T,q)=>PL.push([T,p2s[q],r]));VX(a).forEach((T,q)=>PL.push([T,pB[q],a.rx]));
   const leg=(y0,parts)=>{g.font="11px system-ui";const ws=parts.map(p=>g.measureText(p[0]).width);g.globalAlpha=.85;g.fillStyle=css("--sf");g.fillRect(L+3,y0+2,ws.reduce((a,b)=>a+b,0)+8,15);g.globalAlpha=1;let x=L+7;parts.forEach((p,i)=>{g.fillStyle=p[1];g.fillText(p[0],x,y0+13);x+=ws[i];});g.font="12px system-ui";};
   PL.forEach(([T,y0,rr])=>{let maTxt=null;const CY=v=>y0+ch/2-v/100*ch/2,al=rr.al[T],ok=rr.ok[T];pan.push({y0,y1:y0+ch,f:y=>((y0+ch/2-y)/(ch/2)*100).toFixed(0)});g.strokeStyle=css("--bd");g.strokeRect(L,y0,cw,ch);g.fillStyle="rgba(22,163,74,.13)";for(let i=start;i<end;i++)if(ok[i])g.fillRect(X(i)-bw/2,y0,bw+.5,ch);
     g.fillStyle=css("--mu");for(const v of[50,0,-50]){g.setLineDash(v?[4,3]:[]);g.strokeStyle=css("--bd");g.beginPath();g.moveTo(L,CY(v));g.lineTo(L+cw,CY(v));g.stroke();g.fillText(v,L+cw+4,CY(v)+4);}
@@ -291,7 +409,10 @@ function drawX(){const a=AN[S.tf],cv=$("cv");if(!a)return;const SH=80,PHm=360,nv
     if(!S.smOn){g.strokeStyle=css("--ac");g.lineWidth=1.4;g.beginPath();let s=false;for(let i=start;i<end;i++){if(al[i]!==al[i]){s=false;continue;}s?g.lineTo(X(i),CY(al[i])):g.moveTo(X(i),CY(al[i]));s=true;}g.stroke();g.lineWidth=1;}
     if(S.smOn){const sm=smOf(rr,T);g.lineWidth=2.4;for(let i=Math.max(start,1);i<end;i++){const a0=sm[i-1],a1=sm[i];if(a0!==a0||a1!==a1)continue;const d=smDir(sm,T,i);g.strokeStyle=d<0?"#dc2626":d>0?"#16a34a":"#9333ea";g.beginPath();g.moveTo(X(i-1),CY(a0));g.lineTo(X(i),CY(a1));g.stroke();}g.lineWidth=1;const d=smDir(sm,T,N-1);maTxt={t:"MA"+S.smN+(d<0?" ↓":d>0?" ↑":" →"),c:d<0?"#dc2626":d>0?"#16a34a":"#9333ea"};}
     g.fillStyle="#16a34a";for(const p of rr.pv[T])if(p.i>=start&&p.i<end){g.beginPath();g.arc(X(p.i),CY(p.v),3.5,0,7);g.fill();}
+
+
     leg(y0,[["CMO "+T,css("--mu")]].concat(maTxt?[["  "+maTxt.t,maTxt.c]]:[]));});
+
   for(const e of r.ev)if(e.c>=start&&e.c<end){const x=X(e.c),y=Y(B[e.c].l)+10,L=e.L||1,on=L>=S.lvl;g.fillStyle=lcol(L,on?1:0.28);g.beginPath();g.moveTo(x,y-7);g.lineTo(x-6,y+4);g.lineTo(x+6,y+4);g.fill();g.font=(on?"bold ":"")+"10px sans-serif";g.textAlign="center";g.fillStyle=lcol(L,on?1:0.4);g.fillText(L,x,y+15);g.textAlign="left";}
   {const MK=[],P=r.pv.M15||[];if(S.mk15)for(let k=1;k<P.length;k++){const p=P[k],q=P[k-1],e=p.i+5;if(e>=B.length||!(p.v>=q.v))continue;const h=r.al.H1[e],m=r.al.M30[e];if(!(h<S.mkth&&m<S.mkth))continue;MK.push({e,v:p.v,pv:q.v,h,m});}
    const MK3=[],P3=r.pv.M3||[];if(S.mk3)for(let k=1;k<P3.length;k++){const p=P3[k],q=P3[k-1],e=p.i+S.n;if(e>=B.length||!(p.v>=q.v))continue;const h=r.al.H1[e],m=r.al.M30[e],f=r.al.M15[e];if(!(h<S.mkth&&m<S.mkth&&f<S.mkth))continue;MK3.push({e,v:p.v,pv:q.v,h,m,f});}
@@ -307,7 +428,7 @@ function drawX(){const a=AN[S.tf],cv=$("cv");if(!a)return;const SH=80,PHm=360,nv
     for(let k=1;k<P2.length;k++){const p=P2[k],q=P2[k-1],e=p.i+5;if(e>=B.length||!(p.v>=q.v))continue;if(!(A.H1[e]<mt&&A.M30[e]<mt))continue;Q.push(e);}
     for(let k=1;k<P23.length;k++){const p=P23[k],q=P23[k-1],e=p.i+S.n;if(e>=B.length||!(p.v>=q.v))continue;if(!(A.H1[e]<mt&&A.M30[e]<mt&&A.M15[e]<mt))continue;Q3.push(e);}
     for(const p of(a2.m1||[])){if(!(A.H1[p.ie]<mt&&A.M30[p.ie]<mt&&A.M15[p.ie]<mt&&A.M3[p.ie]<mt))continue;Q1.push(p.e);}
-    if($("dkn"))$("dkn").textContent="Trong dữ liệu đã tải: ▼ tín hiệu ra "+r2.ev.filter(e=>(e.L||1)>=S.lvl).length+" · ◇ M15 "+Q.length+" · □ M3 "+Q3.length+" · ☆ M1 "+Q1.length;
+    if($("dkn"))$("dkn").textContent="Trong dữ liệu đã tải: ▽ tín hiệu ra "+r2.ev.filter(e=>(e.L||1)>=S.lvl).length+" · ◇ M15 "+Q.length+" · □ M3 "+Q3.length+" · ☆ M1 "+Q1.length;
     for(const e of r2.ev)if(e.c>=start&&e.c<end){const x=X(e.c),y=Y(B[e.c].h)-10,L=e.L||1,on=L>=S.lvl;g.strokeStyle=lcol(L,on?1:0.35);g.lineWidth=2;g.beginPath();g.moveTo(x,y+7);g.lineTo(x-6,y-4);g.lineTo(x+6,y-4);g.closePath();g.stroke();g.lineWidth=1;g.font=(on?"bold ":"")+"10px sans-serif";g.textAlign="center";g.fillStyle=lcol(L,on?1:0.4);g.fillText(L,x,y-8);g.textAlign="left";}
     const lb=(x,y,t,c)=>{g.font="bold 9px sans-serif";g.textAlign="center";g.fillStyle=c;g.fillText(t,x,y-12);g.textAlign="left";};
     g.lineWidth=2;g.fillStyle="#fff";
@@ -336,15 +457,16 @@ function pinchStart(){const v=[...PT.values()];if(v.length<2||!SC)return;const a
 function pinchMove(){const v=[...PT.values()];if(!pinch||v.length<2||!SC)return;const a=AN[S.tf];if(!a)return;const N=a.B.length,r=$("cv").getBoundingClientRect(),mx=(v[0].x+v[1].x)/2,fx=Math.min(1,Math.max(0,(mx-r.left-SC.L)/SC.cw)),d=Math.max(10,Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y));
   S.cnt=Math.max(30,Math.min(Math.round(pinch.cnt*pinch.d/d),N-1));S.pos=N-S.cnt-(pinch.idx-fx*S.cnt);CR=null;fit();draw();$("tip").style.display="none";}
 function ptEnd(e){const q=PT.get(e.pointerId),tap=e.type==="pointerup"&&e.pointerType==="touch"&&q&&!q.mv&&PT.size===1&&!pinch;PT.delete(e.pointerId);if(tap)hover(e.clientX,e.clientY);pinch=null;if(PT.size>=2){pinchStart();drag=null;}else if(PT.size===1){const q=[...PT.values()][0];drag={x:q.x,pos:S.pos};}else drag=null;}
-$("cv").addEventListener("pointerdown",e=>{if(RL.on){rulerClick(e);return;}PT.set(e.pointerId,{x:e.clientX,y:e.clientY,s:{x:e.clientX,y:e.clientY},mv:false});$("cv").setPointerCapture(e.pointerId);if(PT.size>=2){drag=null;pinchStart();}else drag={x:e.clientX,pos:S.pos};});
+$("cv").addEventListener("pointerdown",e=>{if(PEN.on){const q=penPt(e.clientX,e.clientY);if(!q)return;e.preventDefault();$("cv").setPointerCapture(e.pointerId);if(PEN.coin!==S.coin){PEN.strokes=[];PEN.coin=S.coin;}if(!PEN.cur)PEN.cur=[];PEN.cur.push(q);PEN.hov=null;drawCross();return;}if(RL.on){rulerClick(e);return;}PT.set(e.pointerId,{x:e.clientX,y:e.clientY,s:{x:e.clientX,y:e.clientY},mv:false});$("cv").setPointerCapture(e.pointerId);if(PT.size>=2){drag=null;pinchStart();}else drag={x:e.clientX,pos:S.pos};});
 $("cv").addEventListener("pointerup",ptEnd);$("cv").addEventListener("pointercancel",ptEnd);
-$("cv").addEventListener("dblclick",()=>{S.cnt=200;S.pos=-(S.padR||0);fit();draw();});
+$("cv").addEventListener("dblclick",()=>{if(PEN.on){penFin();return;}S.cnt=200;S.pos=-(S.padR||0);fit();draw();});
+$("goS").onclick=()=>{S.pos=1e9;fit();draw();};$("goE").onclick=()=>{S.pos=-(S.padR||0);fit();draw();};
 $("zin").onclick=()=>zoomAt(.5,.7);$("zout").onclick=()=>zoomAt(.5,1.4);$("zrst").onclick=()=>{S.cnt=200;S.pos=-(S.padR||0);fit();draw();};
 $("more").onclick=async()=>{if(busy||!D[S.coin])return;busy=true;const inst=S.coin,k=S.tf,x=D[inst];try{const add=await older(inst,k,k==="M1"||k==="M3"?3000:2000);
-  for(const h of["H1","M30","M15"])while(x[h][0].t>x[k][0].t-30*TF[h][1]){if(!await older(inst,h,300))break;}$("msg").textContent=`Đã tải thêm ${add} nến ${k} (tổng ${x[k].length})`;}catch(e){$("msg").textContent="Lỗi: "+e.message;}busy=false;all();};
+  for(const h of["H1","M30","M15","H2","H4","H6"])while(x[h]&&x[h].length&&x[h][0].t>x[k][0].t-30*TF[h][1]){if(!await older(inst,h,300))break;}$("msg").textContent=`Đã tải thêm ${add} nến ${k} (tổng ${x[k].length})`;}catch(e){$("msg").textContent="Lỗi: "+e.message;}busy=false;all();};
 // ---- V3.3: dấu cộng lớn nét đứt để gióng bằng chuột (kiểu OKX): đường dọc bám theo nến, đường ngang theo chuột, nhãn giá/chỉ báo bên phải, nhãn giờ ở dưới
 let CR=null;
-function drawCross(){drawCross0();drawRuler();}
+function drawCross(){drawCross0();drawRuler();drawPen();}
 function drawCross0(){const cx=$("cx"),g=cx.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cx.width,cx.height);if(!CR||!SC||!SC.g)return;g.scale(dpr,dpr);
   const G=SC.g,i=SC.start+Math.floor((CR.x-SC.L)/SC.bw);if(i<SC.start||i>=SC.endS||CR.y<G.p1||CR.y>G.pEnd)return;
   const x=SC.L+(i-SC.start)*SC.bw+SC.bw/2,y=CR.y,R0=SC.L+SC.cw;
@@ -363,7 +485,7 @@ function i2t(i){const B=SC.B;return i<B.length?B[Math.max(0,i)].t:B[B.length-1].
 function rulerPt(px,py){if(!SC||!SC.g)return null;const r=$("cv").getBoundingClientRect(),x=px-r.left,y=py-r.top,pn=SC.g.pan[0];if(!pn||!pn.pv)return null;let i=SC.start+Math.floor((x-SC.L)/SC.bw);i=Math.max(SC.start,Math.min(SC.endS-1,i));return{t:i2t(i),p:pn.pv(y)};}
 function rulerClick(e){e.preventDefault();const q=rulerPt(e.clientX,e.clientY);if(!q)return;if(RL.fix||!RL.a){RL.a=q;RL.b=q;RL.fix=false;}else{RL.b=q;RL.fix=true;}drawCross();}
 $("cv").addEventListener("pointermove",e=>{if(RL.on&&RL.a&&!RL.fix){const q=rulerPt(e.clientX,e.clientY);if(q){RL.b=q;drawCross();}}});
-function rulerSet(on){RL.on=on;if(!on){RL.a=RL.b=null;RL.fix=false;}$("rul").textContent="📏 Thước: "+(on?"bật (bấm 2 điểm)":"tắt");$("cv").style.cursor=on?"cell":"crosshair";drawCross();}
+function rulerSet(on){RL.on=on;if(on&&typeof PEN!=="undefined"&&PEN.on)penSet(false);if(!on){RL.a=RL.b=null;RL.fix=false;}$("rul").classList.toggle("on",!!on);$("rul").title="Thước đo %: "+(on?"đang bật (bấm 2 điểm trên biểu đồ)":"đang tắt");$("cv").style.cursor=on?"cell":"crosshair";drawCross();}
 $("rul").onclick=()=>rulerSet(!RL.on);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&RL.on)rulerSet(false);});
 function drawRuler(){if(!RL.on||!RL.a||!RL.b||!SC||!SC.g)return;const cx=$("cx"),g=cx.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1),G=SC.g,pn=G.pan[0];g.setTransform(1,0,0,1,0,0);g.scale(dpr,dpr);
@@ -382,15 +504,21 @@ function drawRuler(){if(!RL.on||!RL.a||!RL.b||!SC||!SC.g)return;const cx=$("cx")
 $("cv").addEventListener("pointerleave",e=>{if(e.pointerType&&e.pointerType!=="mouse")return;$("tip").style.display="none";CR=null;drawCross();});
 async function loadCoin(){if(busy){setTimeout(loadCoin,500);return;}busy=true;const inst=S.coin;try{D[inst]=D[inst]||{};for(const k of["D1","H1","M30","M15","M3","M1"])if(!D[inst][k])D[inst][k]=await load(inst,k);else await refresh(inst,k);for(const k of XS){try{if(!D[inst][k])D[inst][k]=await load(inst,k);else await refresh(inst,k);}catch(e){}}$("msg").textContent="Cập nhật lúc "+new Date().toLocaleTimeString("vi-VN");}catch(e){$("msg").textContent="Lỗi: "+e.message;}
   busy=false;nextAt=Date.now()+6e4;all();}
-function cfgText(){const T={none:'không lọc',h1:'EMA50 H1 ≥ EMA200 H1',p200:'giá ≥ EMA200 H1',d50:'giá ≥ EMA50 ngày',both:'EMA50 H1 ≥ 200 và giá ≥ EMA50 ngày'};return '<b>'+VER+'</b> · đáy CMO kỳ '+S.p+' (≤ '+S.thr+') · mua: '+(S.en==='red'?'nến đỏ kế tiếp':'nến tín hiệu')+' · '+lvName(S.lvl)+' · thoát: '+(S.xm==='m30'?'CMO M30 > '+S.xt+(S.xc>0?' (tối đa '+S.xc+' nến)':''):'giữ '+S.hold+' nến')+' · cắt lỗ: '+(S.sl>0?S.sl+'%':'không');}
+function cfgText(){const T={none:'không lọc',h1:'EMA50 H1 ≥ EMA200 H1',p200:'giá ≥ EMA200 H1',d50:'giá ≥ EMA50 ngày',both:'EMA50 H1 ≥ 200 và giá ≥ EMA50 ngày'};return '<b>'+VER+'</b> · đáy CMO kỳ '+S.p+' (≤ '+S.thr+') · vào: '+(S.st==='new'?'H2 mượt không đỏ + nền M15,M30 xanh':'4 khung cùng đáy')+', '+((S.en==='red'||S.st==='new')?'nến đỏ kế tiếp':'nến tín hiệu')+' · '+lvName(S.lvl)+' · thoát: '+(S.xm==='phase'?'theo giai đoạn H2 ('+S.hW+' nến: giảm → nền xanh khung lớn, tăng → cảnh báo giảm '+[S.xa1?'▽':'',S.xa2?'◇':'',S.xa3?'□':'',S.xa4?'☆':''].join('')+'); chu kỳ H2 kết thúc ở vùng '+S.hZ1+'–'+S.hZ2:S.xm==='alert'?'cảnh báo ra ('+[S.xa1?'▽':'',S.xa2?'◇':'',S.xa3?'□':'',S.xa4?'☆':''].join('')+')':S.xm==='m30'?'CMO M30 > '+S.xt+(S.xc>0?' (tối đa '+S.xc+' nến)':''):'giữ '+S.hold+' nến')+' · cắt lỗ: '+(S.sl>0?S.sl+'%':'không');}
 function all(){$("cfg").innerHTML=cfgText();recompute();{const mm=$("msg");if(mm.textContent.startsWith("Cập nhật")){mm.textContent=mm.textContent.replace(/ · .*$/,"")+diag();}}summary();cycView();tradesView();fit();draw();}
+function lvsView(a){const el=$("lvs");if(!el)return;const R=a.lvs;if(!R){el.innerHTML="";return;}const ok=R.filter(q=>q.n>=8),bA=ok.length?ok.reduce((m,q)=>q.avg>m.avg?q:m):null,bS=ok.length?ok.reduce((m,q)=>q.sum>m.sum?q:m):null;
+  let h='<p class="note" style="margin:0 0 6px">Mỗi dòng = <b>chỉ mua khi mức lọc ≥ mức đó</b>, với điều kiện vào và cách thoát đang chọn; sau phí 0,2% cả vòng; mỗi lúc chỉ giữ một lệnh; chỉ tính lệnh đã đóng. Bấm vào một dòng để chọn mức đó. Dòng mờ = dưới 8 lệnh (mẫu quá nhỏ). <b>★ TB</b> = TB/lệnh cao nhất, <b>★ tổng</b> = tổng cao nhất trong các dòng đủ 8 lệnh.</p><table style="font-size:12px"><tr><th>Mức</th><th>Lệnh</th><th>Thắng</th><th>TB/lệnh</th><th>Tổng</th><th>Lệnh tốt nhất</th><th>Lệnh tệ nhất</th><th></th></tr>';
+  for(const q of R){const f=q.n<8?"opacity:.5;":"",cur=q.L===S.lvl?"background:rgba(37,99,235,.10);":"";h+=`<tr data-l="${q.L}" style="cursor:pointer;${f}${cur}"><td><span style="background:${lcol(q.L)};color:#fff;border-radius:999px;padding:1px 8px;font-weight:bold">${q.L}</span></td><td>${q.n}${q.open?" +1 mở":""}</td><td>${q.n?(100*q.w/q.n).toFixed(0)+"%":"-"}</td><td class="${q.n?(q.avg>=0?"ok":"no"):""}">${q.n?(q.avg>=0?"+":"")+q.avg.toFixed(2)+"%":"-"}</td><td class="${q.n?(q.sum>=0?"ok":"no"):""}">${q.n?(q.sum>=0?"+":"")+q.sum.toFixed(1)+"%":"-"}</td><td>${q.n?"+"+q.best.toFixed(2)+"%":"-"}</td><td>${q.n?q.worst.toFixed(2)+"%":"-"}</td><td>${q===bA?"★ TB ":""}${q===bS?"★ tổng":""}</td></tr>`;}
+  el.innerHTML=h+'</table><p class="note" style="margin:6px 0 0">Lưu ý: chọn mức "tốt nhất" trên chính dữ liệu này dễ chỉ là may mắn (30 mức × ít lệnh). Nên so thêm trên coin/giai đoạn khác (nút Tải thêm lịch sử) trước khi tin; kết quả quá khứ không đảm bảo tương lai, và chiến lược chưa được kiểm chứng.</p>';
+  el.onclick=e=>{const tr=e.target.closest("tr[data-l]");if(tr){S.lvl=+tr.dataset.l;$("lvl").value=S.lvl;all();}};}
 function tradesView(){const a=AN[S.tf];$("tn").textContent=S.tf;if(!a){$("trs").innerHTML="";$("kp").innerHTML="";return;}const {B,dur,trs}=a,sh=S.dir!=="long",vo=sh?"Bán khống":"Mua",ra=sh?"Mua lại":"Bán",cl=trs.filter(q=>!q.open),n=cl.length,sm=cl.reduce((s,q)=>s+q.net,0),w=cl.filter(q=>q.net>0).length;
   $("kp").innerHTML=`<span><b>${n}</b> lệnh đã đóng</span><span>thắng <b>${n?(100*w/n).toFixed(0):0}%</b></span><span>TB mỗi lệnh sau phí <b>${n?(sm/n).toFixed(2):"-"}%</b></span><span>tổng <b>${sm.toFixed(1)}%</b></span>${trs.some(q=>q.open)?'<span class="ok">đang giữ 1 lệnh</span>':""}${trs.blocked?'<span class="note">'+trs.blocked+' tín hiệu bị bộ lọc chặn</span>':""}${trs.pend!==undefined?'<span class="ok">có tín hiệu lúc '+tf(B[trs.pend].t+dur)+', đang chờ nến đỏ để mua</span>':""}`;
-  let h='<table><tr><th>Lệnh</th><th>'+vo+' lúc ('+(S.en==="red"?"đóng cửa nến đỏ tiếp theo":"đóng cửa nến tín hiệu")+')</th><th>Giá '+vo.toLowerCase()+'</th><th>'+ra+' lúc</th><th>Giá '+ra.toLowerCase()+'</th><th>Lãi/lỗ sau phí</th><th>CMO lúc vào (H1 / M30 / M15 / M3)</th><th>Mức lọc</th><th>Hồi M15 trước (%)</th><th>Thoát vì</th></tr>';
+  let h='<table><tr><th>Lệnh</th><th>'+vo+' lúc ('+((S.en==="red"||S.st==="new")?"đóng cửa nến đỏ tiếp theo":"đóng cửa nến tín hiệu")+')</th><th>Giá '+vo.toLowerCase()+'</th><th>'+ra+' lúc</th><th>Giá '+ra.toLowerCase()+'</th><th>Lãi/lỗ sau phí</th><th>CMO lúc vào (H1 / M30 / M15 / M3)</th><th>Mức lọc</th><th>Hồi M15 trước (%)</th><th>Thoát vì</th></tr>';
   for(let i=trs.length-1,k=0;i>=0&&k<150;i--,k++){const q=trs[i];h+=`<tr><td><b>V${i+1}→${q.open?"…":"R"+(i+1)}</b></td><td>${tf(B[q.c].t+dur)}</td><td>${fmt(q.px)}</td><td>${q.open?"đang giữ":tf(B[q.x].t+dur)}</td><td>${fmt(q.xp)}${q.open?" (tạm tính)":""}</td><td class="${q.net>=0?"ok":"no"}">${q.net>=0?"+":""}${q.net.toFixed(2)}%</td><td>${TFS.map(T=>a.r.al[T][q.c].toFixed(0)).join(" / ")}</td><td><span style="background:${lcol(q.L)};color:#fff;border-radius:999px;padding:1px 8px;font-weight:bold">${q.L}</span></td><td>${q.ld===q.ld?q.ld.toFixed(2):"-"}</td><td>${q.why}</td></tr>`;}
-  $("trs").innerHTML=trs.length?h+"</table>":'<p class="note">Chưa có lệnh nào trong dữ liệu đã tải (cần cả 4 khung cùng có đáy CMO).</p>';}
-function fit(){const a=AN[S.tf];if(!a)return;const N=a.B.length;S.cnt=Math.max(30,Math.min(Math.round(S.cnt),N-1));S.pos=Math.max(-(S.padR||0),Math.min(Math.round(S.pos),N-S.cnt));
-  $("cnt").min=30;$("cnt").max=N-1;$("cnt").value=S.cnt;$("pos").min=-(S.padR||0);$("pos").max=N-S.cnt;$("pos").value=S.pos;}
+  lvsView(a);
+  $("trs").innerHTML=trs.length?h+"</table>":'<p class="note">Chưa có lệnh nào trong dữ liệu đã tải theo điều kiện vào đang chọn.</p>';}
+function fit(){const a=AN[S.tf];if(!a)return;const N=a.B.length;S.cnt=Math.max(30,Math.min(Math.round(S.cnt),N-1));const mp=Math.max(S.padR||0,Math.round(S.cnt*.6));S.pos=Math.max(-mp,Math.min(Math.round(S.pos),N-S.cnt));
+  $("cnt").min=30;$("cnt").max=N-1;$("cnt").value=S.cnt;$("pos").min=-mp;$("pos").max=N-S.cnt;$("pos").value=S.pos;}
 function zoomAt(fx,fac){const a=AN[S.tf];if(!a)return;const N=a.B.length,idx=N-S.pos-S.cnt+fx*S.cnt;S.cnt=Math.max(30,Math.min(Math.round(S.cnt*fac),N-1));S.pos=N-S.cnt-(idx-fx*S.cnt);fit();draw();}
 async function older(inst,k,n){const B=D[inst][k],m=new Map();let old=B[0].t;while(m.size<n){const r=await jget(`${API}history-candles?instId=${inst}&bar=${TF[k][0]}&after=${old}&limit=100`);if(!r.length)break;r.map(rb).filter(b=>b.ok).forEach(b=>m.set(b.t,b));const no=Math.min(...r.map(x=>+x[0]));if(no>=old)break;old=no;$("msg").textContent=`Đang tải thêm ${inst} ${k}: +${m.size}`;await sleep(120);}
   const o=[...m.values()].sort((a,b)=>a.t-b.t);D[inst][k]=o.concat(B);return o.length;}
@@ -399,10 +527,11 @@ $("coin").innerHTML=COINS.map(c=>`<option>${c}</option>`).join("");$("coin").val
 $("lvl").innerHTML=LV.map((q,i)=>`<option value="${i+1}">${lvName(i+1)}</option>`).join("");
 $("leg").style.background="linear-gradient(90deg,"+[1,8,15,22,30].map(k=>lcol(k)).join(",")+")";
 $("lvt").innerHTML="<tr><th>Mức</th><th>Xu hướng</th><th>Biến động M30</th><th>Hồi M15</th></tr>"+LV.map((q,i)=>`<tr><td><span style="background:${lcol(i+1)};color:#fff;border-radius:999px;padding:0 7px;font-weight:bold">${i+1}</span></td><td>${TN[q[0]]}</td><td>≥ ${q[1]}%</td><td>≥ ${q[2]}%</td></tr>`).join("");
-const IDS=["smOn","smN","smE","mk15","mk3","mk1","dnOn","mkth","xm","xt","xc","lvl","sl","hold","cyDn","cyUp","cyC","cyS","cyM","cyR","cyRs","cyRm","cyk","cnt","pos","vcmo","vbig","vsr","vmacd","vbb","vtip","vlive","bbn","bbk","padR","rsi","stp","sk","sd","mf","ms","mg"];
+const IDS=["smOn","smN","smE","mk15","mk3","mk1","dnOn","mkth","st","xa1","xa2","xa3","xa4","hc","hT","hR","h4e","hE","hZ1","hZ2","hgH2","hgH1","hgM30","hgM15","hgM3","hgX","hgMX","hS","hM","hW","hD","hX","xm","xt","xc","lvl","sl","hold","cyDn","cyUp","cyC","cyS","cyM","cyR","cyRs","cyRm","cyk","cnt","pos","vcmo","vbig","vh4","vh6","vsr","vmacd","vbb","vtip","vlive","bbn","bbk","padR","rsi","stp","sk","sd","mf","ms","mg"];
 for(const id of IDS){const el=$(id);if(id==="cnt")el.value=S.cnt;else if(id==="pos")el.value=S.pos;else if(el.type==="checkbox")el.checked=S[id];else el.value=S[id];}
 $("coin").onchange=e=>{S.coin=e.target.value;S.pos=-(S.padR||0);loadCoin();};
-for(const id of IDS){const f=()=>{const el=$(id);S[id]=el.type==="checkbox"?el.checked:(["xm","en"].includes(id)?el.value:+el.value);if(id==="cyC"||id==="cyS"||id==="cyM"||id==="cyDn"||id==="cyUp"){cycView();draw();return;}if(id==="padR"){S.padR=Math.max(0,Math.min(100,Math.round(S.padR)||0));if(S.pos<=0)S.pos=-S.padR;fit();draw();return;}if(id==="mk15"||id==="mk3"||id==="mk1"||id==="dnOn"||id==="mkth"||id==="vcmo"||id==="vsr"||id==="vmacd"||id==="vbb"||id==="vlive"||id==="bbn"||id==="bbk"){draw();return;}if(id==="cnt"||id==="pos"||id==="tf"){if(id==="tf")S.pos=-(S.padR||0);tradesView();fit();draw();return;}all();};$(id).addEventListener("input",f);$(id).addEventListener("change",f);}
+for(const id of IDS){const f=()=>{const el=$(id);S[id]=el.type==="checkbox"?el.checked:(["xm","en","st","hE","hX","hM"].includes(id)?el.value:+el.value);if(id==="cyC"||id==="cyS"||id==="cyM"||id==="cyDn"||id==="cyUp"){cycView();draw();return;}if(id==="padR"){S.padR=Math.max(0,Math.min(100,Math.round(S.padR)||0));if(S.pos<=0)S.pos=-S.padR;fit();draw();return;}if(/^sl(H1|M30|M15|M3|H2)(On|A|B)$/.test(id)||id==="vbig"||id==="vh4"||id==="vh6"||id==="mk15"||id==="mk3"||id==="mk1"||id==="dnOn"||id==="mkth"||id==="vcmo"||id==="vsr"||id==="vmacd"||id==="vbb"||id==="vlive"||id==="bbn"||id==="bbk"){draw();return;}if(id==="cnt"||id==="pos"||id==="tf"){if(id==="tf")S.pos=-(S.padR||0);tradesView();fit();draw();return;}all();};$(id).addEventListener("input",f);$(id).addEventListener("change",f);}
+const applyPin=()=>$("side").classList.toggle("pin",!!S.pin);$("pin").checked=!!S.pin;applyPin();$("pin").addEventListener("change",()=>{S.pin=$("pin").checked;applyPin();});
 addEventListener("resize",draw);
 
 // ---- V3.18: nến M3 đang chạy + làm mới nhanh lúc nến đóng
@@ -411,5 +540,26 @@ setInterval(fastPoll,3000);
 let paused=false,nextAt=0;setInterval(()=>{const left=Math.max(0,Math.round((nextAt-Date.now())/1000));$("cd").textContent=paused?"đã tạm dừng":nextAt?"làm mới sau "+left+"s":"";if(!paused&&!busy&&nextAt&&Date.now()>=nextAt)tick();},1000);
 $("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Tiếp tục":"Tạm dừng";if(!paused)nextAt=Date.now();};
 $("addc").onclick=()=>{let v=$("custom").value.trim().toUpperCase();if(!v)return;if(!v.includes("-"))v+="-USDT";if(!COINS.includes(v)){COINS.push(v);$("coin").innerHTML=COINS.map(c=>`<option>${c}</option>`).join("");}$("coin").value=v;S.coin=v;S.pos=-(S.padR||0);$("custom").value="";loadCoin();};
+
+// ---- V3.74: bút vẽ đơn giản (1 màu, 1 nét cong, 1 cỡ bút); nét vẽ gắn theo giờ + giá nên đi theo biểu đồ khi kéo/zoom
+const PEN={on:false,strokes:[],cur:null,coin:null};
+function penPt(px,py){if(!SC||!SC.g)return null;const r=$("cv").getBoundingClientRect(),x=px-r.left,y=py-r.top,pn=SC.g.pan[0];if(!pn||!pn.pv)return null;const fi=SC.start+(x-SC.L)/SC.bw-.5,B=SC.B,n=B.length;let t;if(fi>=n-1)t=B[n-1].t+(fi-(n-1))*SC.dt;else{const m=Math.max(0,Math.floor(fi));t=B[m].t+(fi-m)*SC.dt;}return{t,p:pn.pv(y)};}
+function penI(t){const B=SC.B,n=B.length;if(t>=B[n-1].t)return n-1+(t-B[n-1].t)/SC.dt;let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi+1)>>1;if(B[m].t<=t)lo=m;else hi=m-1;}return lo+(t-B[lo].t)/SC.dt;}
+function drawPen(){if(!SC||!SC.g||PEN.coin!==S.coin||!PEN.strokes.length&&!PEN.cur)return;const cx=$("cx"),g=cx.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1),G=SC.g,pn=G.pan[0];if(!pn||!pn.pv)return;g.setTransform(1,0,0,1,0,0);g.scale(dpr,dpr);
+  const lo=pn.pv(pn.y1),hi=pn.pv(pn.y0),X=t=>SC.L+(penI(t)-SC.start+.5)*SC.bw,Y=p=>pn.y0+(hi-p)/(hi-lo)*(pn.y1-pn.y0);
+  g.save();g.beginPath();g.rect(SC.L,G.p1,SC.cw,G.pEnd-G.p1);g.clip();g.strokeStyle="#2563eb";g.lineWidth=2.5;g.lineCap="round";g.lineJoin="round";
+  const all=PEN.strokes.map(a=>[a,0]).concat(PEN.cur?[[PEN.cur.concat(PEN.hov?[PEN.hov]:[]),1]]:[]);
+  for(const [st,edit] of all){const q=st.map(a=>[X(a.t),Y(a.p)]);if(q.length<1)continue;g.beginPath();g.moveTo(q[0][0],q[0][1]);if(q.length===1)g.lineTo(q[0][0]+.1,q[0][1]);else for(let k=0;k<q.length-1;k++){const p0=q[k-1]||q[k],p1=q[k],p2=q[k+1],p3=q[k+2]||q[k+1];g.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1]);}g.stroke();
+    if(edit){g.fillStyle="#2563eb";for(const k of q.slice(0,PEN.hov?-1:q.length)){g.beginPath();g.arc(k[0],k[1],3.5,0,7);g.fill();}}}
+  g.restore();}
+function penSet(on){if(!on)penFin();PEN.on=on;$("pen").classList.toggle("on",!!on);$("pen").title="Vẽ đường cong: "+(on?"đang bật: bấm lần lượt các điểm để vẽ đường cong; nhấp đúp (hoặc Enter) để kết thúc":"đang tắt");if(on&&RL.on)rulerSet(false);$("cv").style.cursor=on?"crosshair":(RL.on?"cell":"crosshair");}
+$("pen").onclick=()=>penSet(!PEN.on);
+$("penClr").onclick=()=>{PEN.strokes=[];PEN.cur=null;PEN.hov=null;drawCross();};
+$("cv").addEventListener("pointermove",e=>{if(PEN.cur){const q=penPt(e.clientX,e.clientY);if(q){PEN.hov=q;drawCross();}}});
+function penFin(){if(PEN.cur){const c=PEN.cur.filter((a,k,r)=>!k||a.t!==r[k-1].t||a.p!==r[k-1].p);if(c.length>=2)PEN.strokes.push(c);PEN.cur=null;PEN.hov=null;drawCross();}}
+document.addEventListener("keydown",e=>{if(PEN.on&&(e.key==="Enter"||e.key==="Escape"))penFin();});
+
+// ---- V3.78: nút bật/tắt đường CMO làm mượt trên thanh công cụ trái
+{const sb=$("smBtn"),cb=$("smOn"),syn=()=>{sb.classList.toggle("on",cb.checked);sb.title="CMO làm mượt: "+(cb.checked?"đang bật":"đang tắt");};sb.onclick=()=>{cb.checked=!cb.checked;cb.dispatchEvent(new Event("change"));syn();};cb.addEventListener("change",syn);syn();}
 loadCoin();
 </script></div></body></html>
