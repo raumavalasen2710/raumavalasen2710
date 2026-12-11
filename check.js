@@ -1,4 +1,4 @@
-// V2: báo khi có TÍN HIỆU VÀO (mũi tên), ★ hồng (M1), ■ cam (M3), ◆ tím (M15). Kèm ảnh biểu đồ. Mỗi lượt chạy gộp thành 1 thông báo.
+// V3 (cho trang V3.78): ▲ báo cả trong lẫn ngoài chu kỳ H2 (có ghi chú). V2: báo khi có TÍN HIỆU VÀO (mũi tên), ★ hồng (M1), ■ cam (M3), ◆ tím (M15). Kèm ảnh biểu đồ. Mỗi lượt chạy gộp thành 1 thông báo.
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const TOPIC=process.env.NTFY_TOPIC||"",WINDOW_MIN=+(process.env.WINDOW_MIN||180),DRY=!!process.env.DRY_RUN,MOCK=process.env.MOCK_JSON;
 const NAME={sig:"Tin hieu vao",m1:"Sao hong M1",m3:"Vuong cam M3",m15:"Thoi tim M15"};
@@ -12,7 +12,8 @@ const enc=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+Buffer.from(s,"utf8").toStr
   try{await p.waitForFunction(()=>typeof AN!=='undefined'&&AN.M3&&AN.M3.m1&&AN.M3.r,null,{timeout:240000});}
   catch(e){const msg=await p.evaluate(()=>document.getElementById('msg').textContent).catch(()=>"?");console.error("Không tải được dữ liệu:",msg,errs);await b.close();process.exit(2);}
   const res=await p.evaluate(()=>{const a=AN.M3,B=a.B,r=a.r,out=[],T=e=>B[e].t+18e4,al=r.al,th=S.mkth;
-    for(const e of r.ev){if((e.L||1)>=S.lvl)out.push({k:"sig",t:T(e.c),price:B[e.c].c,txt:"mức "+(e.L||1)});}
+    const hasCy=S.hc&&typeof HC!=="undefined"&&HC,inCy=c=>hasCy&&HC.some(q=>q.s<=c&&c<q.end); // V3.78: ▲ báo cả trong lẫn ngoài chu kỳ H2, chỉ ghi chú thêm để phân biệt
+    for(const e of r.ev){if((e.L||1)>=S.lvl)out.push({k:"sig",t:T(e.c),price:B[e.c].c,txt:"mức "+(e.L||1)+(hasCy?(inCy(e.c)?", trong chu kỳ H2":", ngoài chu kỳ H2"):"")});}
     for(const q of a.m1){const h=al.H1[q.ie],m=al.M30[q.ie],f=al.M15[q.ie],t3=al.M3[q.ie];if(!(h<th&&m<th&&f<th&&t3<th))continue;out.push({k:"m1",t:T(q.e),price:B[q.e].c,txt:"CMO M1 "+q.v.toFixed(0)+" (trước "+q.pv.toFixed(0)+")"});}
     const P3=r.pv.M3||[];for(let k=1;k<P3.length;k++){const p=P3[k],q=P3[k-1],e=p.i+S.n;if(e>=B.length||!(p.v>=q.v))continue;const h=al.H1[e],m=al.M30[e],f=al.M15[e];if(!(h<th&&m<th&&f<th))continue;out.push({k:"m3",t:T(e),price:B[e].c,txt:"CMO M3 "+p.v.toFixed(0)+" (trước "+q.v.toFixed(0)+")"});}
     const P15=r.pv.M15||[];for(let k=1;k<P15.length;k++){const p=P15[k],q=P15[k-1],e=p.i+5;if(e>=B.length||!(p.v>=q.v))continue;const h=al.H1[e],m=al.M30[e];if(!(h<th&&m<th))continue;out.push({k:"m15",t:T(e),price:B[e].c,txt:"CMO M15 "+p.v.toFixed(0)+" (trước "+q.v.toFixed(0)+")"});}
