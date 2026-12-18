@@ -34,6 +34,9 @@ const enc=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+Buffer.from(s,"utf8").toStr
   const hh=t=>new Date(t+7*36e5).toISOString().slice(11,16);
   const recent=[...res.out].sort((x,y)=>x.t-y.t).slice(-3).map(s=>VN[s.k]+" "+hh(s.t)).join(" ; ");
   const bar="NEAR "+res.px+" · nến M3 đóng "+hh(res.last)+" · cập nhật "+hh(now)+" (giờ VN) · gần nhất: "+(recent||"chưa có")+" · hãy nhận định tỉnh táo-dũng cảm";
+  // V4: chờ dữ liệu ngoài (BTC H1, funding, sợ hãi/tham lam) tải xong để điểm "Sức mạnh thị trường" đủ 11 dấu hiệu như trên máy tính; quá 60 giây thì chụp luôn
+  try{await p.waitForFunction(()=>typeof EXT!=="undefined"&&EXT.st&&EXT.st.btc&&EXT.st.fund&&EXT.st.fng,null,{timeout:60000});}catch(e){console.error("Dữ liệu ngoài chưa tải xong, vẫn chụp ảnh");}
+  try{const ex=await p.evaluate(()=>JSON.stringify(EXT.st));console.log("Nguồn ngoài:",ex);}catch(e){}
   let png=null;try{await p.evaluate(txt=>{paused=true;S.cnt=140;S.pos=-(S.padR||10);fit();draw();document.getElementById('tip').style.display='none';const w=document.getElementById('cvw');let d=document.getElementById('snapbar');if(!d){d=document.createElement('div');d.id='snapbar';d.style.cssText='font:600 15px sans-serif;padding:8px 10px;background:#fff;color:#111;border-bottom:1px solid #ccc';w.parentNode.insertBefore(d,w);}d.textContent=txt;},bar);
     const a=await p.locator('#snapbar').boundingBox(),c=await p.locator('#cvw').boundingBox();
     png=await p.screenshot({fullPage:true,clip:{x:Math.min(a.x,c.x),y:a.y,width:Math.max(a.width,c.width),height:c.y+c.height-a.y}});
