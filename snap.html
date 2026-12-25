@@ -3,30 +3,30 @@
 <style>body{margin:0;font-family:-apple-system,sans-serif;background:#f5f6f8;color:#111}
 img{width:100%;display:block;background:#fff;min-height:200px}
 #st{padding:2px 8px;font-size:11px;color:#888}#e{padding:6px 12px;color:#b00;font-size:13px;display:none}</style></head><body>
-<div id="st">Đang tải… (trang bản 6)</div>
+<div id="st">Đang tải… (trang bản 7)</div>
 <img id="i" alt="biểu đồ" onclick="L()">
 <div id="e">Lần tải vừa rồi chưa được. Đang giữ ảnh cũ và tự thử lại…</div>
 <script>
 var U="https://raw.githubusercontent.com/raumavalasen2710/raumavalasen2710/snap/snap.jpg";
-var busy=false,fails=0;
+var busy=false,fails=0,okAt='chưa lần nào',tot=0;
 function pad(n){return(n<10?"0":"")+n}
 function L(){
-  if(busy)return;busy=true;
+  if(busy||document.hidden)return;busy=true;
   var im=new Image(),t=setTimeout(function(){im.onerror()},20000);
   im.onload=function(){
     clearTimeout(t);
     document.getElementById('i').src=im.src;
     var d=new Date();
-    document.getElementById('st').textContent="Đã tải lúc "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())+" · giờ chụp xem dòng chữ đầu ảnh (\"cập nhật hh:mm\")";
+    okAt=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());document.getElementById('st').textContent="Đã tải lúc "+okAt+" · giờ chụp xem dòng chữ đầu ảnh (\"cập nhật hh:mm\")";
     document.getElementById('e').style.display='none';fails=0;busy=false;
   };
   im.onerror=function(){
     clearTimeout(t);im.onload=im.onerror=null;
-    busy=false;fails++;document.getElementById('e').style.display='block';
-    if(fails<4)setTimeout(L,4000);
+    busy=false;fails++;tot++;var e=document.getElementById('e');e.style.display='block';e.textContent="Tải ảnh chưa được (lần lỗi "+fails+"). Đang giữ ảnh cũ, lần thành công gần nhất: "+okAt+". Tự thử lại…";
+    if(fails<5)setTimeout(L,6000);
   };
   im.src=U+"?t="+Date.now();
 }
-L();setInterval(L,30000);
+L();setInterval(L,45000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)L()});
 </script></body></html>
