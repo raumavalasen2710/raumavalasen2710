@@ -41,8 +41,8 @@ const enc=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+Buffer.from(s,"utf8").toStr
   try{const ex=await p.evaluate(()=>JSON.stringify(EXT.st));console.log("Nguồn ngoài:",ex);}catch(e){}
   let png=null;try{await p.evaluate(txt=>{paused=true;S.cnt=140;S.pos=-(S.padR||10);fit();draw();document.getElementById('tip').style.display='none';const w=document.getElementById('cvw');let d=document.getElementById('snapbar');if(!d){d=document.createElement('div');d.id='snapbar';d.style.cssText='font:600 15px sans-serif;padding:8px 10px;background:#fff;color:#111;border-bottom:1px solid #ccc';w.parentNode.insertBefore(d,w);}d.textContent=txt;},bar);
     const a=await p.locator('#snapbar').boundingBox(),c=await p.locator('#cvw').boundingBox();
-    png=await p.screenshot({fullPage:true,clip:{x:Math.min(a.x,c.x),y:a.y,width:Math.max(a.width,c.width),height:c.y+c.height-a.y}});
-    const dir=process.env.SNAP_DIR||'snap_out';fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'snap.png'),png);}catch(e){console.error("không chụp được ảnh",e.message);}
+    png=await p.screenshot({type:'jpeg',quality:72,fullPage:true,clip:{x:Math.min(a.x,c.x),y:a.y,width:Math.max(a.width,c.width),height:c.y+c.height-a.y}});
+    const dir=process.env.SNAP_DIR||'snap_out';fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'snap.jpg'),png);}catch(e){console.error("không chụp được ảnh",e.message);}
   await b.close();
   if(!fresh.length)return;
   const kinds=[...new Set(fresh.map(s=>s.k))];
@@ -51,7 +51,7 @@ const enc=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+Buffer.from(s,"utf8").toStr
   const pri=(kinds.includes("sig")||kinds.includes("sigd"))?"5":"4";
   if(DRY||!TOPIC){console.log("[DRY]",title,"\n"+msg);}
   else{const url='https://ntfy.sh/'+encodeURIComponent(TOPIC);let r;
-    if(png){r=await fetch(url,{method:'PUT',body:png,headers:{Filename:'bieu-do.png',Title:enc(title),Message:enc(msg),Priority:pri,Tags:'chart_with_upwards_trend'}});console.log('ntfy anh',r.status);}
+    if(png){r=await fetch(url,{method:'PUT',body:png,headers:{Filename:'bieu-do.jpg',Title:enc(title),Message:enc(msg),Priority:pri,Tags:'chart_with_upwards_trend'}});console.log('ntfy anh',r.status);}
     if(!png||!r.ok){r=await fetch(url,{method:'POST',body:msg,headers:{Title:enc(title),Priority:pri}});console.log('ntfy chu',r.status);}
     if(!r.ok)process.exit(3);}
   for(const s of fresh){st[s.k]=Math.max(st[s.k]||0,s.t);st.seen[ID(s)]=s.t;}
