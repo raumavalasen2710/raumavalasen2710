@@ -17,7 +17,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Nho trinh duyet (cache)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-1.49.1-chromium
+      - run: npm install playwright@1.49.1 --no-audit --no-fund
+      - name: Cai trinh duyet (nhanh, tu cuu neu thieu thu vien)
+        run: |
+          npx playwright install chromium
+          node -e "require('playwright').chromium.launch().then(b=>b.close())" 2>/dev/null || npx playwright install --with-deps chromium
       - run: node check.js
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
