@@ -30,6 +30,8 @@ jobs:
       - run: node check.js
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_TOPIC_CHART: ${{ secrets.NTFY_TOPIC_CHART }}
+          CHART_EVERY_MIN: "3"
       - name: Luu moc da bao
         run: |
           if ! git diff --quiet last.txt; then
