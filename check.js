@@ -44,6 +44,13 @@ const enc=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+Buffer.from(s,"utf8").toStr
     png=await p.screenshot({type:'jpeg',quality:72,fullPage:true,clip:{x:Math.min(a.x,c.x),y:a.y,width:Math.max(a.width,c.width),height:c.y+c.height-a.y}});
     const dir=process.env.SNAP_DIR||'snap_out';fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'snap.jpg'),png);}catch(e){console.error("không chụp được ảnh",e.message);}
   await b.close();
+  // V5: gửi ảnh biểu đồ định kỳ vào CHỦ ĐỀ RIÊNG (NTFY_TOPIC_CHART), chế độ không kêu (Priority 2 = low). Cứ CHART_EVERY_MIN phút (mặc định 3) một ảnh. Nhớ mốc bằng chính ntfy: nếu chủ đề đã có tin trong khoảng đó thì bỏ qua lượt này.
+  const CT=process.env.NTFY_TOPIC_CHART||"",EVERY=+(process.env.CHART_EVERY_MIN||3);
+  if(CT&&png&&!DRY){try{const cu='https://ntfy.sh/'+encodeURIComponent(CT);let skip=false;
+    try{const rr=await fetch(cu+'/json?poll=1&since='+(EVERY*60-20)+'s');const tx=await rr.text();skip=tx.split('\n').some(l=>{try{return JSON.parse(l).event==='message';}catch(e){return false;}});}catch(e){console.error('không hỏi được ntfy',e.message);}
+    if(skip)console.log('chart: chưa tới nhịp, bỏ qua');
+    else{const r=await fetch(cu,{method:'PUT',body:png,headers:{Filename:'bieu-do.jpg',Title:enc('NEAR '+res.px+' · '+hh(now)),Message:enc('Ảnh biểu đồ định kỳ, nến M3 đóng '+hh(res.last)+' (giờ VN)'),Priority:'2',Tags:'chart_with_upwards_trend'}});console.log('chart ntfy',r.status);}
+  }catch(e){console.error('chart lỗi',e.message);}}
   if(!fresh.length)return;
   const kinds=[...new Set(fresh.map(s=>s.k))];
   const title="NEAR: "+kinds.map(k=>VN[k]).join(" + "),last=fresh[fresh.length-1];
