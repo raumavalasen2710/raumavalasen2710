@@ -2,31 +2,22 @@
 <title>Biểu đồ NEAR (ảnh)</title>
 <style>body{margin:0;font-family:-apple-system,sans-serif;background:#f5f6f8;color:#111}
 img{width:100%;display:block;background:#fff;min-height:200px}
-#st{padding:2px 8px;font-size:11px;color:#888}#e{padding:6px 12px;color:#b00;font-size:13px;display:none}</style></head><body>
-<div id="st">Đang tải… (trang bản 7)</div>
-<img id="i" alt="biểu đồ" onclick="L()">
-<div id="e">Lần tải vừa rồi chưa được. Đang giữ ảnh cũ và tự thử lại…</div>
+#st{padding:2px 8px;font-size:11px;color:#888}</style></head><body>
+<div id="st">Đang tải… (trang bản 8)</div>
+<img id="i" alt="biểu đồ" onclick="L(true)">
 <script>
 var U="https://raw.githubusercontent.com/raumavalasen2710/raumavalasen2710/snap/snap.jpg";
-var busy=false,fails=0,okAt='chưa lần nào',tot=0;
+var cur=null,t0=0,ok="chưa lần nào",nOk=0,nErr=0;
 function pad(n){return(n<10?"0":"")+n}
-function L(){
-  if(busy||document.hidden)return;busy=true;
-  var im=new Image(),t=setTimeout(function(){im.onerror()},20000);
-  im.onload=function(){
-    clearTimeout(t);
-    document.getElementById('i').src=im.src;
-    var d=new Date();
-    okAt=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());document.getElementById('st').textContent="Đã tải lúc "+okAt+" · giờ chụp xem dòng chữ đầu ảnh (\"cập nhật hh:mm\")";
-    document.getElementById('e').style.display='none';fails=0;busy=false;
-  };
-  im.onerror=function(){
-    clearTimeout(t);im.onload=im.onerror=null;
-    busy=false;fails++;tot++;var e=document.getElementById('e');e.style.display='block';e.textContent="Tải ảnh chưa được (lần lỗi "+fails+"). Đang giữ ảnh cũ, lần thành công gần nhất: "+okAt+". Tự thử lại…";
-    if(fails<5)setTimeout(L,6000);
-  };
+function say(){document.getElementById('st').textContent="Đã tải lúc "+ok+" ("+nOk+" lần ok, "+nErr+" lần lỗi) · giờ chụp xem dòng chữ đầu ảnh (\"cập nhật hh:mm\") · bản 8"}
+function L(force){
+  /* không bỏ dở lần tải đang chạy: mạng chậm cũng phải chờ cho xong (tối đa 3 phút) */
+  if(cur&&!force&&Date.now()-t0<180000)return;
+  var im=new Image();cur=im;t0=Date.now();
+  im.onload=function(){if(cur!==im)return;cur=null;document.getElementById('i').src=im.src;var d=new Date();ok=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());nOk++;say();};
+  im.onerror=function(){if(cur!==im)return;cur=null;nErr++;say();setTimeout(function(){L(false)},8000);};
   im.src=U+"?t="+Date.now();
 }
-L();setInterval(L,45000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden)L()});
+L(false);setInterval(function(){L(false)},60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)L(false)});
 </script></body></html>
