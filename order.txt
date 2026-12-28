@@ -1,0 +1,1 @@
+mk,fc,sh1,s15,sr,xH6,xH4,xH2,cH1,cM30,cM15,cM3,mm,mc
