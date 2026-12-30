@@ -1,1 +1,1 @@
-mk,fc,mc,mm,sh1,cM3,cM15,cM30,cH1,xH2,xH4,xH6,sr,s15
+mk,fc,mc,mm,cM3,cM15,cM30,cH1,xH2,xH4,xH6,sr,s15,sh1,sH2,sH4,sH6
