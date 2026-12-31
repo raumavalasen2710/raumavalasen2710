@@ -9,7 +9,7 @@ const enc=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+Buffer.from(s,"utf8").toStr
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1100,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   if(MOCK){const T=JSON.parse(fs.readFileSync(MOCK));await p.route(/okx\.com\/api\/v5\/market\//,r=>{const u=new URL(r.request().url());const B=T[u.searchParams.get('bar')];const lim=+u.searchParams.get('limit');let hi=B.length;if(u.pathname.endsWith('/history-candles')){const a=+u.searchParams.get('after');let lo=0,h=B.length;while(lo<h){const m=(lo+h)>>1;if(B[m][0]<a)lo=m+1;else h=m;}hi=lo;}
     r.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify({code:'0',msg:'',data:B.slice(Math.max(0,hi-lim),hi).reverse().map(x=>[String(x[0]),String(x[1]),String(x[2]),String(x[3]),String(x[4]),'0','0','0','1'])})});});}
-  try{const od=fs.readFileSync('order.txt','utf8').split(/[\s,]+/).filter(Boolean);if(od.length)await p.addInitScript(o=>{try{localStorage.setItem('cmoOrd',JSON.stringify(o));}catch(e){}},od);}catch(e){} // V5.1: thứ tự khung chỉ báo lấy từ order.txt (nếu có)
+  try{const od=fs.readFileSync('order.txt','utf8').split(/[\s,]+/).filter(Boolean);if(od.length)await p.addInitScript(o=>{try{localStorage.setItem('cmoOrd',JSON.stringify(o));}catch(e){}},od);}catch(e){} // V5.1: thứ tự khung chỉ báo lấy từ order
   await p.goto('file://'+path.resolve('index.html'));
   try{await p.waitForFunction(()=>typeof AN!=='undefined'&&AN.M3&&AN.M3.m1&&AN.M3.r,null,{timeout:240000});}
   catch(e){const msg=await p.evaluate(()=>document.getElementById('msg').textContent).catch(()=>"?");console.error("Không tải được dữ liệu:",msg,errs);await b.close();process.exit(2);}
@@ -31,7 +31,8 @@ const enc=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+Buffer.from(s,"utf8").toStr
   if(!st.seen){st.seen={};for(const s of res.out)if(s.t<=(st[s.k]||0))st.seen[ID(s)]=s.t;} // chuyển từ cách nhớ cũ (mốc thời gian) sang nhớ từng tín hiệu
   if(!st.initD){for(const s of res.out)if(s.k.endsWith("d")&&s.t<now-20*6e4)st.seen[ID(s)]=s.t;st.initD=1;}
   if(!st.initFC){for(const s of res.out)if(s.k==="fc"&&s.t<now-20*6e4)st.seen[ID(s)]=s.t;st.initFC=1;} // loại mới: không báo dồn các điểm cũ // loại mới: không báo dồn các điểm cũ
-  const fresh=res.out.filter(s=>!st.seen[ID(s)]&&s.t>now-WINDOW_MIN*6e4&&s.t<=now+6e4).sort((x,y)=>x.t-y.t);
+  const FC_GAP=+(process.env.FC_GAP_MIN||15)*6e4; // V6 chống lặp: (1) chỉ báo tín hiệu MỚI HƠN tín hiệu cùng loại đã báo gần nhất; (2) 'Dự báo 30p' cách nhau ít nhất FC_GAP_MIN phút (giá trị dự báo hay nhấp nháy quanh ngưỡng)
+  const fresh=res.out.filter(s=>!st.seen[ID(s)]&&s.t>now-WINDOW_MIN*6e4&&s.t<=now+6e4&&s.t>(st[s.k]||0)&&(s.k!=="fc"||s.t>=(st.fcT||0)+FC_GAP)).sort((x,y)=>x.t-y.t);
   console.log(`Nến M3 mới nhất đóng lúc ${new Date(res.last).toISOString()}; tổng ${res.out.length} điểm; mới cần báo: ${fresh.length}; theo loại ${JSON.stringify(res.out.reduce((o,s)=>(o[s.k]=(o[s.k]||0)+1,o),{}))}`);
   // ảnh biểu đồ (chụp MỖI lượt, để trang xem trên điện thoại luôn có ảnh mới)
   const hh=t=>new Date(t+7*36e5).toISOString().slice(11,16);
@@ -53,16 +54,19 @@ const enc=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+Buffer.from(s,"utf8").toStr
     else{const r=await fetch(cu,{method:'PUT',body:png,headers:{Filename:'bieu-do.jpg',Title:enc('NEAR '+res.px+' · '+hh(now)),Message:enc('Ảnh biểu đồ định kỳ, nến M3 đóng '+hh(res.last)+' (giờ VN)'),Priority:'2',Tags:'chart_with_upwards_trend'}});console.log('chart ntfy',r.status);}
   }catch(e){console.error('chart lỗi',e.message);}}
   if(!fresh.length)return;
+  // V6: GHI MỐC ĐÃ BÁO TRƯỚC KHI GỬI (workflow lưu last.txt cả khi lượt chạy bị lỗi/quá giờ), tránh báo lại ở lượt sau. Gửi lỗi thì trả mốc cũ.
+  const stOld=JSON.stringify(st);
+  for(const s of fresh){st[s.k]=Math.max(st[s.k]||0,s.t);st.seen[ID(s)]=s.t;if(s.k==="fc")st.fcT=Math.max(st.fcT||0,s.t);}
+  for(const id in st.seen)if(st.seen[id]<now-2*864e5)delete st.seen[id];
+  if(!DRY)fs.writeFileSync('last.txt',JSON.stringify(st));
+  const undo=()=>{try{fs.writeFileSync('last.txt',stOld);}catch(e){}};
   const kinds=[...new Set(fresh.map(s=>s.k))];
   const title="NEAR: "+kinds.map(k=>VN[k]).join(" + "),last=fresh[fresh.length-1];
   const msg="NEAR "+last.price.toFixed(4)+" · "+fresh.slice(-6).map(s=>VN[s.k]+" "+hh(s.t)+" ("+s.txt+")").join(" ; ")+(fresh.length>6?" ; … và "+(fresh.length-6)+" điểm cũ hơn":"")+" · giờ VN."+(Date.now()-last.t>10*6e4?" (báo trễ "+Math.round((Date.now()-last.t)/6e4)+" phút do GitHub chạy chậm)":"")+" Hãy nhận định tỉnh táo-dũng cảm.";
   const pri=(kinds.includes("sig")||kinds.includes("sigd"))?"5":"4";
-  if(DRY||!TOPIC){console.log("[DRY]",title,"\n"+msg);}
+  if(DRY||!TOPIC){console.log("[DRY]",title,"\n"+msg);undo();}
   else{const url='https://ntfy.sh/'+encodeURIComponent(TOPIC);let r;
     if(png){r=await fetch(url,{method:'PUT',body:png,headers:{Filename:'bieu-do.jpg',Title:enc(title),Message:enc(msg),Priority:pri,Tags:'chart_with_upwards_trend'}});console.log('ntfy anh',r.status);}
     if(!png||!r.ok){r=await fetch(url,{method:'POST',body:msg,headers:{Title:enc(title),Priority:pri}});console.log('ntfy chu',r.status);}
-    if(!r.ok)process.exit(3);}
-  for(const s of fresh){st[s.k]=Math.max(st[s.k]||0,s.t);st.seen[ID(s)]=s.t;}
-  for(const id in st.seen)if(st.seen[id]<now-2*864e5)delete st.seen[id];
-  fs.writeFileSync('last.txt',JSON.stringify(st));
+    if(!r.ok){undo();process.exit(3);}}
 })();
