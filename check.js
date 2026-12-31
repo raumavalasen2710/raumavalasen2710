@@ -26,6 +26,8 @@ const enc=s=>/^[\x20-\x7e]*$/.test(s)?s:"=?UTF-8?B?"+Buffer.from(s,"utf8").toStr
       const Q3=r2.pv.M3||[];for(let k=1;k<Q3.length;k++){const p=Q3[k],q=Q3[k-1],e=p.i+S.n;if(e>=B.length||!(p.v>=q.v))continue;if(!(A.H1[e]<mt&&A.M30[e]<mt&&A.M15[e]<mt))continue;out.push({k:"m3d",t:T(e),price:B[e].c,txt:"CMO M3 "+(-p.v).toFixed(0)+" (trước "+(-q.v).toFixed(0)+")"});}
       const Q15=r2.pv.M15||[];for(let k=1;k<Q15.length;k++){const p=Q15[k],q=Q15[k-1],e=p.i+5;if(e>=B.length||!(p.v>=q.v))continue;if(!(A.H1[e]<mt&&A.M30[e]<mt))continue;out.push({k:"m15d",t:T(e),price:B[e].c,txt:"CMO M15 "+(-p.v).toFixed(0)+" (trước "+(-q.v).toFixed(0)+")"});}}
     return{out,last:B[B.length-1].t+18e4,px:B[B.length-1].c};},FC_MIN);
+  // V7: tắt báo các loại trong MUTE_KINDS (mặc định: sao hồng M1 tăng 'm1' và giảm 'm1d'). Muốn bật lại: đặt MUTE_KINDS trong file workflow, ví dụ "" (không tắt) hoặc "m1,m1d,sig".
+  const MUTE=(process.env.MUTE_KINDS===undefined?"m1,m1d":process.env.MUTE_KINDS).split(",").map(x=>x.trim()).filter(Boolean);res.out=res.out.filter(s=>!MUTE.includes(s.k));
   let st={};try{const raw=fs.readFileSync('last.txt','utf8').trim();st=raw.startsWith('{')?JSON.parse(raw):{m1:+raw||0};}catch(e){}
   const now=Date.now(),ID=s=>s.k+"_"+s.t;
   if(!st.seen){st.seen={};for(const s of res.out)if(s.t<=(st[s.k]||0))st.seen[ID(s)]=s.t;} // chuyển từ cách nhớ cũ (mốc thời gian) sang nhớ từng tín hiệu
