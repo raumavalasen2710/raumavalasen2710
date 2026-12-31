@@ -33,6 +33,7 @@ jobs:
           NTFY_TOPIC_CHART: ${{ secrets.NTFY_TOPIC_CHART }}
           CHART_EVERY_MIN: "3"
       - name: Luu moc da bao
+        if: always()
         run: |
           if ! git diff --quiet last.txt; then
             git config user.name "bot"; git config user.email "bot@users.noreply.github.com"
